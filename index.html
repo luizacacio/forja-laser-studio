@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forja Laser Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Alex+Brush&family=Allura&family=Amatic+SC:wght@700&family=Anton&family=Bebas+Neue&family=Bungee&family=Caveat:wght@700&family=Cinzel:wght@700&family=Cookie&family=Courgette&family=Dancing+Script:wght@700&family=Great+Vibes&family=Kalam:wght@700&family=Kaushan+Script&family=Lobster&family=Lobster+Two:wght@700&family=Monoton&family=Oswald:wght@600&family=Pacifico&family=Parisienne&family=Permanent+Marker&family=Pinyon+Script&family=Playfair+Display:wght@800&family=Righteous&family=Rye&family=Sacramento&family=Satisfy&family=Tangerine:wght@700&family=Yellowtail&family=Inter:wght@400;600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/imagetracerjs@1.2.6/imagetracer_v1.2.6.js"></script>
+<style>
+:root{
+  --bg:#f4f2ee;--panel:#ffffff;--ink:#1d1b19;--muted:#6f6a63;--line:#e3ded6;
+  --accent:#d9480f;--accent-ink:#fff;--soft:#fbeee6;--view:#ebe7e0;--ok:#2f9e44;--warn:#c92a2a;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141312;--panel:#1d1c1a;--ink:#f1eee9;--muted:#a39d94;--line:#2f2d2a;
+  --accent:#ff6b2c;--accent-ink:#1a0d05;--soft:#2b1d15;--view:#0f0e0d;--ok:#51cf66;--warn:#ff8787;color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#141312;--panel:#1d1c1a;--ink:#f1eee9;--muted:#a39d94;--line:#2f2d2a;
+  --accent:#ff6b2c;--accent-ink:#1a0d05;--soft:#2b1d15;--view:#0f0e0d;--ok:#51cf66;--warn:#ff8787;color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.logo{font-weight:700;font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo i{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--accent),#f59f00);display:inline-block}
+header .sp{flex:1}
+#thumb{height:36px;max-width:90px;border-radius:6px;border:1px solid var(--line);display:none;background:#fff}
+.has-img #thumb{display:block}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--accent)}
+button:disabled{opacity:.55;cursor:wait}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.ai-btn{display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block}
+.dot.on{background:var(--ok)}
+.app{display:grid;grid-template-columns:190px 300px 1fr;min-height:calc(100vh - 57px)}
+nav{background:var(--panel);border-right:1px solid var(--line);padding:12px 8px;display:flex;flex-direction:column;gap:4px}
+nav button{text-align:left;border:0;background:none;padding:9px 12px}
+nav button.on{background:var(--soft);color:var(--accent);font-weight:600}
+.tool{display:contents}
+.controls{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:calc(100vh - 57px)}
+.controls h2{margin:0;font-size:16px}
+.controls h3{margin:6px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+p.hint{margin:0;color:var(--muted);font-size:12.5px}
+label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
+label.row{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+label b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,input[type=number],input[type=text],input[type=password],textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{resize:vertical;min-height:70px}
+input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aibox{border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
+.aibox b.t{font-size:12.5px}
+hr.sep{border:0;border-top:1px solid var(--line);width:100%;margin:2px 0}
+.view{background:var(--view);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:auto;min-width:0}
+.view .out{max-width:100%;max-height:calc(100vh - 160px);background:#fff;border-radius:6px;box-shadow:0 2px 14px rgba(0,0,0,.12)}
+.checker{background-color:#fff;background-image:linear-gradient(45deg,#ddd 25%,transparent 25%),linear-gradient(-45deg,#ddd 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#ddd 75%),linear-gradient(-45deg,transparent 75%,#ddd 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+.info{color:var(--muted);font-size:12.5px}
+.warnline{color:var(--warn);font-size:12.5px}
+.empty{color:var(--muted);text-align:center;max-width:340px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:40px 30px;text-align:center;background:var(--panel)}
+.drop.over{border-color:var(--accent)}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;width:100%;align-self:stretch}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.fcard .prev{font-size:38px;line-height:1.25;color:var(--ink);min-height:62px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fcard small{color:var(--muted)}
+.fcard .btns button{padding:4px 9px;font-size:12px}
+#m-canvas{touch-action:none;cursor:grab;max-width:100%;border-radius:8px;box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.status{font-size:12.5px;color:var(--accent);min-height:18px}
+.answer{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;max-width:720px;width:100%;line-height:1.6;white-space:normal}
+.answer h4{margin:12px 0 4px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;max-width:calc(100% - 32px)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.card h2{margin:0;font-size:18px}
+.cfgwrap{width:100%;max-width:620px;display:flex;flex-direction:column;gap:14px}
+.subnav{display:flex;flex-direction:column;gap:4px}
+.subnav button{text-align:left;border:0;background:none;padding:9px 12px}
+.subnav button.on{background:var(--soft);color:var(--accent);font-weight:600}
+nav .bottom{margin-top:auto}
+.pcard img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px;border:1px solid var(--line)}
+.link{color:var(--accent);cursor:pointer;text-decoration:underline}
+footer.legal{grid-column:1/-1;font-size:12px;color:var(--muted);padding:10px 16px;border-top:1px solid var(--line);background:var(--panel)}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.seg button{padding:10px 6px;text-align:center;font-size:13px}
+.seg button.on{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:600}
+.note{font-size:12.5px;border-radius:8px;padding:9px 11px;background:var(--soft);color:var(--ink)}
+.note.warn{border:1px solid var(--warn)}
+code{font-size:12px;background:var(--bg);padding:1px 5px;border-radius:4px}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  nav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
+  nav button{white-space:nowrap}
+  .controls{border-right:0;border-bottom:1px solid var(--line);max-height:none}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i></i>Forja Laser Studio</div>
+  <div class="sp"></div>
+  <button class="ai-btn" id="ai-open" title="Abrir Configurações → Motor de IA"><span class="dot" id="ai-dot"></span>Motor de IA: <b id="ai-label">—</b></button>
+  <img id="thumb" alt="Imagem atual">
+  <label class="btn primary" style="flex-direction:row;color:var(--accent-ink)">Enviar imagem<input id="file" type="file" accept="image/*" hidden></label>
+</header>
+
+<div class="app">
+  <nav id="tools">
+    <button data-tool="vetor" class="on">Vetorização</button>
+    <button data-tool="foto">Fotogravação</button>
+    <button data-tool="fundo">Remover fundo</button>
+    <button data-tool="fontes">Gerador de nomes</button>
+    <button data-tool="mockup">Mockup e tamanho</button>
+    <button data-tool="ia">Assistente IA</button>
+    <button data-tool="projetos">Meus projetos</button>
+    <button data-tool="config" class="bottom">Configurações</button>
+  </nav>
+
+  <!-- VETORIZAÇÃO -->
+  <section class="tool" data-tool="vetor">
+    <div class="controls">
+      <h2>Vetorização</h2>
+      <p class="hint">Transforma a imagem em vetor fechado, pronto para corte ou gravação.</p>
+      <div class="aibox">
+        <b class="t">Ajuste automático com IA</b>
+        <label>Objetivo
+          <select id="v-goal"><option>Gravação com preenchimento</option><option>Corte (só contorno)</option><option>Logo com detalhes finos</option><option>Desenho / ilustração</option></select>
+        </label>
+        <button class="primary" id="v-ai">Ajustar com IA</button>
+        <div class="status" id="v-ai-st"></div>
+      </div>
+      <label>Modo
+        <select id="v-mode"><option value="pb">Preto e branco (gravação)</option><option value="cor">Colorido (camadas)</option></select>
+      </label>
+      <label data-pb>Limiar <b id="v-lim-v">128</b><input id="v-lim" type="range" min="1" max="254" value="128"></label>
+      <label data-cor hidden>Número de cores <b id="v-n-v">6</b><input id="v-n" type="range" min="2" max="16" value="6"></label>
+      <label data-cor hidden class="row"><input id="v-white" type="checkbox" checked> Ignorar fundo branco</label>
+      <label>Suavização <b id="v-blur-v">1</b><input id="v-blur" type="range" min="0" max="5" step="0.5" value="1"></label>
+      <label>Detalhe (menor = mais fiel) <b id="v-det-v">1</b><input id="v-det" type="range" min="0.2" max="5" step="0.1" value="1"></label>
+      <label>Remover ruído (px) <b id="v-noise-v">8</b><input id="v-noise" type="range" min="0" max="60" value="8"></label>
+      <label>Resolução de traçado <b id="v-res-v">900</b><input id="v-res" type="range" min="300" max="1800" step="100" value="900"></label>
+      <label data-pb class="row"><input id="v-inv" type="checkbox"> Inverter</label>
+      <label>Largura final (mm)<input id="v-mm" type="number" min="5" max="2000" value="100"></label>
+      <div class="btns">
+        <button class="primary" id="v-svg">Baixar SVG</button>
+        <button id="v-dxf">Baixar DXF</button>
+      </div>
+      <div class="info" id="v-info"></div>
+    </div>
+    <div class="view" id="v-view"></div>
+  </section>
+
+  <!-- FOTOGRAVAÇÃO -->
+  <section class="tool" data-tool="foto" hidden>
+    <div class="controls">
+      <h2>Fotogravação</h2>
+      <p class="hint">Prepara fotos para gravar em escala de cinza ou pontilhado.</p>
+      <div class="aibox">
+        <b class="t">Ajuste automático com IA</b>
+        <label>Material
+          <select id="f-mat"><option>Madeira / MDF</option><option>Ardósia</option><option>Couro</option><option>Acrílico espelhado</option><option>Inox pintado (copo/garrafa)</option><option>Inox nu (laser fibra)</option><option>Vidro</option><option>Pedra / granito</option></select>
+        </label>
+        <button class="primary" id="f-ai">Ajustar com IA</button>
+        <div class="status" id="f-ai-st"></div>
+      </div>
+      <label>Algoritmo
+        <select id="f-alg">
+          <option value="jarvis">Dithering Jarvis</option>
+          <option value="floyd">Dithering Floyd–Steinberg</option>
+          <option value="atkinson">Dithering Atkinson</option>
+          <option value="stucki">Dithering Stucki</option>
+          <option value="bayer">Ordenado (Bayer)</option>
+          <option value="halftone">Halftone (pontos)</option>
+          <option value="linhas">Hachuras (linhas)</option>
+          <option value="pontilhismo">Pontilhismo</option>
+          <option value="cinza">Escala de cinza</option>
+        </select>
+      </label>
+      <label>Brilho <b id="f-bri-v">0</b><input id="f-bri" type="range" min="-0.5" max="0.5" step="0.01" value="0"></label>
+      <label>Contraste <b id="f-con-v">1.2</b><input id="f-con" type="range" min="0.3" max="3" step="0.05" value="1.2"></label>
+      <label>Gama <b id="f-gam-v">1</b><input id="f-gam" type="range" min="0.3" max="3" step="0.05" value="1"></label>
+      <label data-cell>Tamanho da célula / espaçamento <b id="f-cell-v">6</b><input id="f-cell" type="range" min="3" max="24" value="6"></label>
+      <label class="row"><input id="f-inv" type="checkbox"> Inverter (materiais escuros, ex.: ardósia)</label>
+      <label>Largura final (mm)<input id="f-mm" type="number" min="5" max="1000" value="80"></label>
+      <label>Resolução (DPI)<input id="f-dpi" type="number" min="100" max="1000" value="318"></label>
+      <div class="btns"><button class="primary" id="f-png">Baixar PNG</button></div>
+      <div class="info" id="f-info"></div>
+    </div>
+    <div class="view" id="f-view"></div>
+  </section>
+
+  <!-- REMOVER FUNDO -->
+  <section class="tool" data-tool="fundo" hidden>
+    <div class="controls">
+      <h2>Remover fundo</h2>
+      <p class="hint">Use a IA (roda no seu navegador; o primeiro uso baixa o modelo) ou remova por cor a partir das bordas.</p>
+      <button class="primary" id="b-ai">Remover com IA</button>
+      <div class="status" id="b-status"></div>
+      <hr class="sep">
+      <label>Tolerância de cor <b id="b-tol-v">40</b><input id="b-tol" type="range" min="1" max="160" value="40"></label>
+      <button id="b-color">Remover por cor das bordas</button>
+      <hr class="sep">
+      <div class="btns">
+        <button id="b-use">Usar como imagem atual</button>
+        <button id="b-png">Baixar PNG</button>
+      </div>
+    </div>
+    <div class="view" id="b-view"></div>
+  </section>
+
+  <!-- FONTES -->
+  <section class="tool" data-tool="fontes" hidden>
+    <div class="controls">
+      <h2>Gerador de nomes</h2>
+      <p class="hint">Digite o nome e mostre as opções ao cliente. Clique em "Vetorizar" para gerar o arquivo de gravação.</p>
+      <label>Texto<input id="t-text" type="text" value="Maria Clara" maxlength="60"></label>
+      <label>Filtro
+        <select id="t-cat"><option value="all">Todas</option><option value="script">Cursivas</option><option value="display">Destaque</option></select>
+      </label>
+    </div>
+    <div class="view" style="justify-content:flex-start"><div class="fonts" id="t-grid"></div></div>
+  </section>
+
+  <!-- MOCKUP -->
+  <section class="tool" data-tool="mockup" hidden>
+    <div class="controls">
+      <h2>Mockup e tamanho</h2>
+      <p class="hint">Escolha o item e as medidas reais. A arte é mostrada em escala, em milímetros. Copos e garrafas giram e aceitam arte 360°. Arraste para mover; a roda do mouse muda o tamanho.</p>
+      <h3>Item</h3>
+      <label>Tipo
+        <select id="m-item">
+          <option value="copo">Copo / caneca</option>
+          <option value="garrafa">Garrafa</option>
+          <option value="faca">Faca</option>
+          <option value="chaveiro">Chaveiro</option>
+          <option value="tabua">Tábua</option>
+          <option value="placa">Placa / acrílico</option>
+          <option value="foto">Foto própria do produto…</option>
+        </select>
+      </label>
+      <input id="m-photo" type="file" accept="image/*" hidden>
+      <label>Modelo<select id="m-preset"></select></label>
+      <div class="grid2">
+        <label><span id="m-d1-l">Diâmetro (mm)</span><input id="m-d1" type="number" min="5" max="2000" step="0.5"></label>
+        <label id="m-d2-w"><span id="m-d2-l">Altura (mm)</span><input id="m-d2" type="number" min="5" max="2000" step="0.5"></label>
+        <label id="m-mt-w"><span id="m-mt-l">Margem sup. (mm)</span><input id="m-mt" type="number" min="0" max="500" step="0.5"></label>
+        <label id="m-mb-w"><span>Margem inf. (mm)</span><input id="m-mb" type="number" min="0" max="500" step="0.5"></label>
+      </div>
+      <div class="grid2">
+        <label>Material<select id="m-mat"></select></label>
+        <label>Cor do item<input id="m-body" type="color" value="#1e1f22"></label>
+      </div>
+      <div data-cyl class="grid2">
+        <label>Vista<select id="m-vmode"><option value="3d">Produto 3D</option><option value="flat">Planificado (360°)</option></select></label>
+        <label>Cópias ao redor<select id="m-copies"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option></select></label>
+      </div>
+      <label data-cyl>Girar item <b><span id="m-spin-v">0</span>°</b><input id="m-spin" type="range" min="-180" max="180" value="0"></label>
+      <div data-cyl class="btns"><button id="m-anim">Animar 360°</button><button id="m-wrap">Envolver 360°</button></div>
+
+      <h3>Arte</h3>
+      <label>Origem
+        <select id="m-src"><option value="vetor">Vetor gerado</option><option value="foto">Fotogravação</option><option value="imagem">Imagem atual</option></select>
+      </label>
+      <label>Largura da arte (mm)<input id="m-w" type="number" min="2" max="2000" step="0.5" value="60"></label>
+      <input id="m-wr" type="range" min="2" max="300" step="0.5" value="60">
+      <label>Rotação da arte <b><span id="m-rot-v">0</span>°</b><input id="m-rot" type="range" min="-180" max="180" value="0"></label>
+      <div class="grid2">
+        <label>Cor da gravação<input id="m-tint" type="color" value="#d9dde1"></label>
+        <label class="row" style="align-self:end"><input id="m-inv" type="checkbox"> Inverter</label>
+      </div>
+      <label class="row"><input id="m-area" type="checkbox" checked> Mostrar área gravável</label>
+      <div class="info" id="m-size"></div>
+      <div class="btns"><button id="m-center">Centralizar</button><button id="m-fit">Ajustar à área</button></div>
+      <div class="aibox">
+        <b class="t">Sugestão da IA</b>
+        <button class="primary" id="m-ai">Sugerir tamanho e posição</button>
+        <div class="status" id="m-ai-st"></div>
+      </div>
+      <h3>Exportar</h3>
+      <div class="btns">
+        <button id="m-use">Usar largura na exportação</button>
+        <button id="m-tpl">Baixar gabarito (escala 1:1)</button>
+        <button class="primary" id="m-png">Baixar mockup</button>
+      </div>
+    </div>
+    <div class="view"><canvas id="m-canvas" width="800" height="600"></canvas><div class="info" id="m-hint"></div></div>
+  </section>
+
+
+  <!-- MEUS PROJETOS -->
+  <section class="tool" data-tool="projetos" hidden>
+    <div class="controls">
+      <h2>Meus projetos</h2>
+      <p class="hint">Salve o trabalho atual (imagem, ajustes e mockup) para continuar depois. Fica guardado só neste navegador.</p>
+      <label>Nome do projeto<input id="p-name" type="text" maxlength="80" placeholder="Ex.: Copo Maria — 473 ml"></label>
+      <button class="primary" id="p-save">Salvar projeto atual</button>
+      <div class="status" id="p-st"></div>
+      <div class="info" id="p-count"></div>
+    </div>
+    <div class="view" style="justify-content:flex-start"><div class="fonts" id="p-grid"></div></div>
+  </section>
+
+  <!-- CONFIGURAÇÕES -->
+  <section class="tool" data-tool="config" hidden>
+    <div class="controls">
+      <h2>Configurações</h2>
+      <p class="hint">Tudo fica salvo só neste navegador.</p>
+      <div class="subnav" id="cfg-nav">
+        <button data-cfg="ia" class="on">Motor de IA</button>
+        <button data-cfg="pref">Preferências</button>
+        <button data-cfg="dados">Dados e privacidade</button>
+      </div>
+    </div>
+    <div class="view" style="justify-content:flex-start">
+      <div class="cfgwrap">
+        <div class="card" data-cfg="ia">
+    <h2>Motor de IA</h2>
+    <p class="hint">É o "cérebro" da ferramenta: ajusta a vetorização e a fotogravação, sugere tamanho e posição no mockup, cria artes e responde dúvidas de gravação.</p>
+    <div class="note" id="ai-current"></div>
+    <div class="seg" id="ai-seg">
+      <button data-mode="claude" id="ai-claude-btn">Claude integrado</button>
+      <button data-mode="api">API externa</button>
+      <button data-mode="local">IA local</button>
+    </div>
+
+    <div data-aim="api" class="note">Use a sua própria chave. Ela fica salva só neste navegador e vai direto para o provedor — o site não recebe nem guarda a chave. O custo de uso é cobrado pelo provedor na sua conta.</div>
+    <div data-aim="local" class="note">Usa um modelo rodando no seu computador: grátis, sem internet e sem enviar imagens para fora. Precisa de um computador com boa memória (de preferência com placa de vídeo).</div>
+    <div data-aim="claude" class="note">Usa o Claude da sua conta, sem chave. Funciona com a página aberta no claude.ai; na primeira vez o navegador pede autorização.</div>
+
+    <div data-aim="api" class="grid2" style="grid-template-columns:1fr">
+      <label>Provedor<select id="ai-prov"></select></label>
+      <label id="ai-base-w">URL base da API<input id="ai-base" type="text" placeholder="https://.../v1"></label>
+      <label>Chave da API<input id="ai-key" type="password" autocomplete="off" placeholder="cole sua chave aqui"></label>
+      <label>Modelo<input id="ai-model" type="text" list="ai-models"></label>
+      <label class="row"><input id="ai-remember" type="checkbox" checked> Lembrar a chave neste navegador</label>
+      <div class="info" id="ai-keyhelp"></div>
+    </div>
+
+    <div data-aim="local" class="grid2" style="grid-template-columns:1fr">
+      <label>Servidor local<select id="ai-lk"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option><option value="outro">Outro (compatível com OpenAI)</option></select></label>
+      <label>Endereço<input id="ai-lurl" type="text"></label>
+      <label>Modelo<input id="ai-lmodel" type="text" list="ai-models" placeholder="ex.: llama3.2-vision"></label>
+      <div class="btns"><button id="ai-list">Listar modelos instalados</button></div>
+      <div class="info" id="ai-localhelp"></div>
+    </div>
+    <label class="row" data-aim="api local"><input id="ai-vision" type="checkbox" checked> O modelo entende imagens (visão)</label>
+    <datalist id="ai-models"></datalist>
+
+    <div class="note warn" id="ai-warn" hidden></div>
+    <div class="btns">
+      <button id="ai-test">Testar conexão</button>
+      <span style="flex:1"></span>
+      <button class="primary" id="ai-save">Salvar</button>
+    </div>
+    <div class="status" id="ai-test-out"></div>
+  
+        </div>
+
+        <div class="card" data-cfg="pref" hidden>
+          <h2>Preferências</h2>
+          <p class="hint">Valores usados sempre que a ferramenta abre.</p>
+          <div class="grid2">
+            <label>Tema<select id="pr-theme"><option value="auto">Automático (do sistema)</option><option value="light">Claro</option><option value="dark">Escuro</option></select></label>
+            <label>Ferramenta inicial<select id="pr-tool"><option value="vetor">Vetorização</option><option value="foto">Fotogravação</option><option value="fundo">Remover fundo</option><option value="fontes">Gerador de nomes</option><option value="mockup">Mockup e tamanho</option><option value="ia">Assistente IA</option><option value="projetos">Meus projetos</option></select></label>
+            <label>Largura padrão do vetor (mm)<input id="pr-vmm" type="number" min="5" max="2000"></label>
+            <label>Largura padrão da foto (mm)<input id="pr-fmm" type="number" min="5" max="1000"></label>
+            <label>DPI padrão da fotogravação<input id="pr-dpi" type="number" min="100" max="1000"></label>
+            <label>Algoritmo padrão<select id="pr-alg"></select></label>
+            <label>Material padrão (foto)<select id="pr-fmat"></select></label>
+            <label>Item padrão do mockup<select id="pr-item"></select></label>
+            <label>Seu laser<select id="pr-laser"><option>Diodo</option><option>CO2</option><option>Fibra</option><option>UV</option></select></label>
+            <label>Potência (W)<input id="pr-pot" type="number" min="1" max="500"></label>
+          </div>
+          <label class="row"><input id="pr-demo" type="checkbox"> Abrir com a imagem de exemplo</label>
+          <div class="btns"><span style="flex:1"></span><button class="primary" id="pr-save">Salvar preferências</button></div>
+        </div>
+
+        <div class="card" data-cfg="dados" hidden>
+          <h2>Dados e privacidade</h2>
+          <div class="note">As imagens são processadas no seu próprio navegador e não são enviadas para o servidor do site. Quando você usa a IA, a imagem e o texto da solicitação vão direto para o provedor escolhido (ou para o seu computador, no caso da IA local).</div>
+          <h3>Backup das configurações</h3>
+          <label class="row"><input id="d-keys" type="checkbox"> Incluir chaves de API no arquivo</label>
+          <div class="btns"><button id="d-export">Exportar configurações</button><label class="btn" style="flex-direction:row">Importar configurações<input id="d-import" type="file" accept="application/json,.json" hidden></label></div>
+          <h3>Limpar</h3>
+          <div class="btns"><button id="d-clearkeys">Apagar chaves de API</button><button id="d-clearproj">Apagar todos os projetos</button><button id="d-clearall">Apagar tudo</button></div>
+          <div class="status" id="d-st"></div>
+          <h3>Sobre</h3>
+          <p class="hint">Forja Laser Studio · versão <span id="app-ver"></span> · funciona no navegador do computador ou do celular e pode ser instalado como aplicativo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSISTENTE IA -->
+  <section class="tool" data-tool="ia" hidden>
+    <div class="controls">
+      <h2>Assistente IA</h2>
+      <p class="hint">Usa o motor de IA escolhido no topo da página.</p>
+      <h3>Criar arte</h3>
+      <label>Descreva a arte<textarea id="a-prompt" placeholder="Ex.: monograma com as letras M e C entrelaçadas, com ramos de oliveira">Ramo de café com duas folhas, traço elegante</textarea></label>
+      <label>Estilo
+        <select id="a-style"><option>Traço fino (line art)</option><option>Silhueta sólida</option><option>Monograma / iniciais</option><option>Ornamental / arabesco</option><option>Emblema / brasão</option><option>Faixa contínua para 360°</option></select>
+      </label>
+      <button class="primary" id="a-gen">Gerar arte</button>
+      <div class="btns" id="a-art-btns" hidden><button id="a-to-vet">Vetorizar</button><button id="a-to-mock">Ver no mockup</button><button id="a-svg">Baixar SVG</button></div>
+      <hr class="sep">
+      <h3>Consultor de gravação</h3>
+      <div class="grid2">
+        <label>Laser<select id="a-laser"><option>Diodo</option><option>CO2</option><option>Fibra</option><option>UV</option></select></label>
+        <label>Potência (W)<input id="a-pot" type="number" value="10" min="1" max="500"></label>
+      </div>
+      <label>Material<input id="a-mat" type="text" value="Copo térmico inox pintado"></label>
+      <label>Pergunta<textarea id="a-q">Quais parâmetros (velocidade, potência, intervalo de linhas, passadas) usar para gravar um logo?</textarea></label>
+      <button id="a-ask">Perguntar</button>
+      <hr class="sep">
+      <h3>Analisar imagem atual</h3>
+      <button id="a-analyze">Como gravar esta imagem?</button>
+      <div class="status" id="a-st"></div>
+    </div>
+    <div class="view" id="a-view"><div class="empty">O resultado do assistente aparece aqui.</div></div>
+  </section>
+  <footer class="legal">As imagens ficam no seu navegador. Recursos de IA usam o motor escolhido em <span class="link" data-go="config">Configurações</span>.</footer>
+</div>
+
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const state = { src: null, trace: null, svg: '', photo: null, bgResult: null, tool: 'vetor', aiSvg: '' };
+
+/* ---------- utilidades ---------- */
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function loadImg(url) { return new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = url; }); }
+function toCanvas(img, max, blur) {
+  const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+  const k = Math.min(1, max / Math.max(w, h));
+  const c = mk(w * k, h * k), x = c.getContext('2d');
+  if (blur) x.filter = `blur(${blur}px)`;
+  x.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mod = (a, n) => ((a % n) + n) % n;
+const f1 = n => (Math.round(n * 10) / 10).toLocaleString('pt-BR');
+const IN_ARTIFACT = !!(window.claude && window.claude.use);
+const dlReady = IN_ARTIFACT ? window.claude.use('downloads').catch(() => null) : Promise.resolve(null);
+const sampleReady = IN_ARTIFACT ? window.claude.use('sample').catch(() => null) : Promise.resolve(null);
+function toast(msg) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); } t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(() => t.hidden = true, 4500); }
+async function download(blob, name) {
+  if (IN_ARTIFACT) {
+    const dl = await dlReady;
+    if (!dl) return toast('Download indisponível nesta visualização.');
+    try { await dl.save({ filename: name, data: blob }); }
+    catch (e) { if (e && e.code !== 'declined') toast('Não foi possível baixar: ' + (e.message || e.code)); }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function zipOne(name, text) {
+  const data = new TextEncoder().encode(text), fn = new TextEncoder().encode(name), crc = CRC(data);
+  const lh = new Uint8Array(30 + fn.length), lv = new DataView(lh.buffer);
+  lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, fn.length, true); lh.set(fn, 30);
+  const ch = new Uint8Array(46 + fn.length), cv = new DataView(ch.buffer);
+  cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, fn.length, true); ch.set(fn, 46);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, 1, true); ev.setUint16(10, 1, true); ev.setUint32(12, ch.length, true); ev.setUint32(16, lh.length + data.length, true);
+  return new Blob([lh, data, ch, end], { type: 'application/zip' });
+}
+function canvasBlob(c, type = 'image/png', q) { return new Promise(r => c.toBlob(r, type, q)); }
+function lum(d, i) { return 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; }
+function bindVal(id, fn) { const el = $('#' + id), v = $('#' + id + '-v'); el.addEventListener('input', () => { if (v) v.textContent = el.value; fn(); }); }
+function setVal(id, val) { const el = $('#' + id); el.value = val; const v = $('#' + id + '-v'); if (v) v.textContent = el.value; }
+function emptyMsg(view) { view.innerHTML = '<div class="drop" id="dz"><b>Envie uma imagem para começar</b><br><span class="info">Foto, logo ou desenho — arraste aqui ou use o botão "Enviar imagem".</span></div>'; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function hex2rgb(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.substr(i, 2), 16)); }
+function shade(h, k) { const [r, g, b] = hex2rgb(h); const f = c => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k); return `rgb(${f(r)},${f(g)},${f(b)})`; }
+
+/* ================= MOTOR DE IA ================= */
+const PROV = {
+  openai: { n: 'OpenAI', type: 'openai', base: 'https://api.openai.com/v1', model: 'gpt-4.1-mini', models: ['gpt-4.1-mini', 'gpt-4.1', 'gpt-4o', 'gpt-4o-mini', 'gpt-5-mini', 'gpt-5'], help: 'Crie a chave em platform.openai.com → API keys.' },
+  anthropic: { n: 'Anthropic (Claude)', type: 'anthropic', base: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-5', models: ['claude-sonnet-4-5', 'claude-haiku-4-5', 'claude-opus-4-1'], help: 'Crie a chave em console.anthropic.com → API Keys.' },
+  gemini: { n: 'Google Gemini', type: 'gemini', base: 'https://generativelanguage.googleapis.com/v1beta', model: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite'], help: 'Crie a chave em aistudio.google.com → Get API key.' },
+  openrouter: { n: 'OpenRouter (vários modelos)', type: 'openai', base: 'https://openrouter.ai/api/v1', model: 'openai/gpt-4o-mini', models: ['openai/gpt-4o-mini', 'anthropic/claude-sonnet-4.5', 'google/gemini-2.5-flash', 'meta-llama/llama-3.2-90b-vision-instruct'], help: 'Uma chave do openrouter.ai dá acesso a modelos de vários fornecedores.' },
+  custom: { n: 'Outro compatível com OpenAI', type: 'openai', base: '', model: '', models: [], help: 'Qualquer serviço com endpoint /chat/completions (Groq, DeepSeek, Together, Azure etc.).' }
+};
+const LOCAL = {
+  ollama: { type: 'ollama', url: 'http://localhost:11434', model: 'llama3.2-vision', models: ['llama3.2-vision', 'qwen2.5vl:7b', 'gemma3:12b', 'llava:13b', 'llama3.1:8b'], help: 'Instale em ollama.com, rode <code>ollama pull llama3.2-vision</code> e libere o site definindo a variável de ambiente <code>OLLAMA_ORIGINS</code> com o endereço do site (ou <code>*</code>) e reiniciando o Ollama. Se o Chrome perguntar sobre acesso à rede local, clique em Permitir.' },
+  lmstudio: { type: 'openai', url: 'http://localhost:1234/v1', model: '', models: [], help: 'No LM Studio, carregue um modelo e ligue o servidor local (aba Developer) com a opção "Enable CORS". Se o Chrome perguntar sobre acesso à rede local, clique em Permitir.' },
+  outro: { type: 'openai', url: 'http://localhost:8080/v1', model: '', models: [], help: 'llama.cpp, LocalAI, vLLM, Jan ou outro servidor com endpoint /chat/completions.' }
+};
+const AI_KEY = 'forja-ai-v1';
+let AI = { mode: IN_ARTIFACT ? 'claude' : 'api', prov: 'openai', keys: {}, models: {}, bases: {}, lk: 'ollama', lurls: {}, lmodels: {}, vision: true, remember: true };
+try { const s = JSON.parse(localStorage.getItem(AI_KEY) || 'null'); if (s) AI = Object.assign(AI, s); } catch (e) { }
+let AI_DRAFT = null;
+if (!IN_ARTIFACT && AI.mode === 'claude') AI.mode = 'api';
+const APP_VER = '2.0';
+
+function aiLabel() {
+  if (AI.mode === 'claude') return 'Claude integrado';
+  if (AI.mode === 'api') return `${PROV[AI.prov].n.split(' (')[0]} · ${AI.models[AI.prov] || PROV[AI.prov].model || '?'}`;
+  const L = LOCAL[AI.lk]; return `${{ ollama: 'Ollama', lmstudio: 'LM Studio', outro: 'Local' }[AI.lk]} · ${AI.lmodels[AI.lk] || L.model || 'modelo carregado'}`;
+}
+function aiReady() {
+  if (AI.mode === 'claude') return IN_ARTIFACT;
+  if (IN_ARTIFACT) return false;
+  if (AI.mode === 'api') return !!AI.keys[AI.prov] && (AI.prov !== 'custom' || !!AI.bases.custom);
+  return true;
+}
+function updateAiBadge() { $('#ai-label').textContent = aiLabel(); $('#ai-dot').classList.toggle('on', aiReady()); }
+function saveAI() {
+  const copy = JSON.parse(JSON.stringify(AI)); if (!copy.remember) copy.keys = {};
+  try { localStorage.setItem(AI_KEY, JSON.stringify(copy)); } catch (e) { }
+  updateAiBadge();
+}
+function aiVision() { return AI.mode === 'claude' ? true : AI.vision; }
+
+// --- modal ---
+$('#ai-prov').innerHTML = Object.entries(PROV).map(([k, p]) => `<option value="${k}">${p.n}</option>`).join('');
+function openAiModal() { AI_DRAFT = JSON.parse(JSON.stringify(AI)); fillAiModal(); $('#ai-test-out').textContent = ''; }
+function readAiModal() {
+  const d = AI_DRAFT;
+  if (d.mode === 'api') { d.prov = $('#ai-prov').value; d.keys[d.prov] = $('#ai-key').value.trim(); d.models[d.prov] = $('#ai-model').value.trim(); if (d.prov === 'custom') d.bases.custom = $('#ai-base').value.trim(); }
+  if (d.mode === 'local') { d.lk = $('#ai-lk').value; d.lurls[d.lk] = $('#ai-lurl').value.trim(); d.lmodels[d.lk] = $('#ai-lmodel').value.trim(); }
+  d.remember = $('#ai-remember').checked; d.vision = $('#ai-vision').checked;
+}
+function fillAiModal() {
+  const d = AI_DRAFT;
+  $('#ai-claude-btn').hidden = !IN_ARTIFACT;
+  $('#ai-current').innerHTML = `Em uso agora: <b>${esc(aiLabel())}</b> — ${aiReady() ? 'pronto' : 'falta configurar'}.`;
+  $$('#ai-seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === d.mode));
+  $$('[data-aim]').forEach(e => e.hidden = !e.dataset.aim.split(' ').includes(d.mode));
+  const P = PROV[d.prov];
+  $('#ai-prov').value = d.prov; $('#ai-key').value = d.keys[d.prov] || ''; $('#ai-model').value = d.models[d.prov] || P.model;
+  $('#ai-base-w').hidden = d.prov !== 'custom'; $('#ai-base').value = d.bases.custom || '';
+  $('#ai-keyhelp').textContent = P.help + ' A chave fica só no seu navegador e vai direto para o provedor.';
+  $('#ai-remember').checked = !!d.remember; $('#ai-vision').checked = d.vision !== false;
+  const L = LOCAL[d.lk]; $('#ai-lk').value = d.lk; $('#ai-lurl').value = d.lurls[d.lk] || L.url; $('#ai-lmodel').value = d.lmodels[d.lk] || L.model;
+  $('#ai-localhelp').innerHTML = L.help;
+  const list = d.mode === 'local' ? (d._found || L.models) : P.models;
+  $('#ai-models').innerHTML = list.map(m => `<option value="${esc(m)}">`).join('');
+  const w = $('#ai-warn');
+  if (IN_ARTIFACT && d.mode !== 'claude') { w.hidden = false; w.innerHTML = 'Dentro do claude.ai a página não pode chamar APIs externas nem o seu computador (bloqueio de segurança do navegador). A configuração fica salva e passa a funcionar na versão publicada no seu site.'; }
+  else if (!IN_ARTIFACT && d.mode === 'claude') { w.hidden = false; w.textContent = 'O Claude integrado só funciona com a página aberta no claude.ai. Aqui, use uma API externa ou IA local.'; }
+  else w.hidden = true;
+}
+$$('#ai-seg button').forEach(b => b.onclick = () => { readAiModal(); AI_DRAFT.mode = b.dataset.mode; fillAiModal(); });
+$('#ai-prov').onchange = () => { const d = AI_DRAFT; d.keys[d.prov] = $('#ai-key').value.trim(); d.models[d.prov] = $('#ai-model').value.trim(); d.prov = $('#ai-prov').value; fillAiModal(); };
+$('#ai-lk').onchange = () => { const d = AI_DRAFT; d.lurls[d.lk] = $('#ai-lurl').value.trim(); d.lmodels[d.lk] = $('#ai-lmodel').value.trim(); d.lk = $('#ai-lk').value; d._found = null; fillAiModal(); };
+$('#ai-open').onclick = () => { showTool('config'); showCfg('ia'); };
+$('#ai-save').onclick = () => { readAiModal(); const f = AI_DRAFT._found; delete AI_DRAFT._found; AI = JSON.parse(JSON.stringify(AI_DRAFT)); AI_DRAFT._found = f; saveAI(); fillAiModal(); toast('Motor de IA salvo: ' + aiLabel()); };
+$('#ai-test').onclick = async () => {
+  readAiModal(); const out = $('#ai-test-out'), prev = AI; AI = AI_DRAFT; out.textContent = 'Testando…';
+  try { const t = await aiAsk({ system: 'Teste de conexão.', prompt: 'Responda apenas: OK, conectado.', maxTokens: 20 }); out.textContent = 'Funcionou: ' + t.trim().slice(0, 80); }
+  catch (e) { out.textContent = e.message; }
+  finally { AI = prev; }
+};
+$('#ai-list').onclick = async () => {
+  readAiModal(); const d = AI_DRAFT, L = LOCAL[d.lk], url = (d.lurls[d.lk] || L.url).replace(/\/$/, ''), out = $('#ai-test-out');
+  if (IN_ARTIFACT) { out.textContent = 'Indisponível dentro do claude.ai — use a versão local.'; return; }
+  out.textContent = 'Procurando modelos…';
+  try {
+    let names;
+    if (L.type === 'ollama') names = (await (await fetch(url + '/api/tags')).json()).models.map(m => m.name);
+    else names = (await (await fetch(url + '/models')).json()).data.map(m => m.id);
+    d._found = names; fillAiModal(); out.textContent = names.length ? `${names.length} modelo(s): ${names.join(', ')}` : 'Nenhum modelo instalado.';
+    if (names.length && !$('#ai-lmodel').value) $('#ai-lmodel').value = names[0];
+  } catch (e) { out.textContent = 'Não consegui falar com o servidor local. Ele está rodando e com CORS liberado?'; }
+};
+
+async function imgPayload(canvas, max = 1024) {
+  const k = Math.min(1, max / Math.max(canvas.width, canvas.height)), c = mk(canvas.width * k, canvas.height * k), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(canvas, 0, 0, c.width, c.height);
+  const dataURL = c.toDataURL('image/jpeg', 0.85);
+  return { dataURL, b64: dataURL.split(',')[1], mime: 'image/jpeg', blob: await canvasBlob(c, 'image/jpeg', 0.85) };
+}
+async function httpJSON(url, opts) {
+  let r;
+  try { r = await fetch(url, opts); }
+  catch (e) { throw new Error(AI.mode === 'local' ? 'Não consegui acessar a IA local. Verifique se o servidor está rodando e se o CORS está liberado.' : 'Falha de rede ao chamar a API (internet, URL ou bloqueio do navegador).'); }
+  const txt = await r.text(); let j = null; try { j = JSON.parse(txt); } catch (e) { }
+  if (!r.ok) { const m = j && (j.error && (j.error.message || j.error) || j.message); throw new Error(`Erro ${r.status}: ${typeof m === 'string' ? m : txt.slice(0, 200)}`); }
+  return j;
+}
+// Chamada única para qualquer motor
+async function aiAsk({ system, prompt, image, maxTokens = 1800, json = false }) {
+  const sys = system + (json ? '\nResponda SOMENTE com um objeto JSON válido, sem markdown e sem texto fora do JSON.' : '\nResponda em português do Brasil.');
+  const img = image && aiVision() ? await imgPayload(image) : null;
+  if (AI.mode === 'claude') {
+    const s = await sampleReady;
+    if (!s) throw new Error(IN_ARTIFACT ? 'O Claude integrado não está disponível nesta visualização.' : 'O Claude integrado só funciona dentro do claude.ai. Configure uma API externa ou IA local no Motor de IA.');
+    const opts = { modelTier: 'default', cache: false };
+    if (img) { try { const l = await s.limits(); if (l && l.images) opts.images = [img.blob]; } catch (e) { } }
+    try { const r = await s(`${sys}\n\n${prompt}`, opts); return r.text; }
+    catch (e) {
+      if (e && e.code === 'not_granted') throw new Error('Autorização para usar o Claude foi negada.');
+      if (e && e.code === 'rate_limited') throw new Error('Muitas chamadas seguidas. Aguarde um pouco e tente de novo.');
+      throw new Error('Falha no Claude: ' + (e && e.message || e));
+    }
+  }
+  if (IN_ARTIFACT) throw new Error('Dentro do claude.ai só o "Claude integrado" funciona. Para usar sua API ou IA local, abra a versão local (arquivo HTML).');
+  if (AI.mode === 'api') {
+    if (!AI.keys[AI.prov]) throw new Error('Nenhuma chave de API configurada.');
+    const P = PROV[AI.prov], key = AI.keys[AI.prov], model = AI.models[AI.prov] || P.model, base = (AI.prov === 'custom' ? AI.bases.custom : P.base || '').replace(/\/$/, '');
+    if (!key) throw new Error('Informe a chave da API no Motor de IA.');
+    if (!base) throw new Error('Informe a URL base da API.');
+    if (P.type === 'anthropic') {
+      const content = []; if (img) content.push({ type: 'image', source: { type: 'base64', media_type: img.mime, data: img.b64 } }); content.push({ type: 'text', text: prompt });
+      const j = await httpJSON(base + '/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' }, body: JSON.stringify({ model, max_tokens: maxTokens, system: sys, messages: [{ role: 'user', content }] }) });
+      return j.content.filter(c => c.type === 'text').map(c => c.text).join('');
+    }
+    if (P.type === 'gemini') {
+      const parts = [{ text: prompt }]; if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.b64 } });
+      const j = await httpJSON(`${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: maxTokens } }) });
+      return (j.candidates && j.candidates[0] && j.candidates[0].content.parts || []).map(p => p.text || '').join('');
+    }
+    return openaiChat(base, key, model, sys, prompt, img, maxTokens);
+  }
+  const L = LOCAL[AI.lk], url = (AI.lurls[AI.lk] || L.url).replace(/\/$/, ''), model = AI.lmodels[AI.lk] || L.model;
+  if (L.type === 'ollama') {
+    if (!model) throw new Error('Informe o modelo do Ollama.');
+    const user = { role: 'user', content: prompt }; if (img) user.images = [img.b64];
+    const j = await httpJSON(url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: sys }, user], options: { num_predict: maxTokens } }) });
+    return j.message.content;
+  }
+  return openaiChat(url, '', model || 'local-model', sys, prompt, img, maxTokens);
+}
+async function openaiChat(base, key, model, sys, prompt, img, maxTokens) {
+  const content = img ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img.dataURL } }] : prompt;
+  const headers = { 'content-type': 'application/json' }; if (key) headers.authorization = 'Bearer ' + key;
+  const j = await httpJSON(base + '/chat/completions', { method: 'POST', headers, body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'system', content: sys }, { role: 'user', content }] }) });
+  return j.choices[0].message.content || '';
+}
+function parseJSON(t) { const m = String(t).match(/\{[\s\S]*\}/); if (!m) throw new Error('A IA não devolveu dados no formato esperado. Tente de novo ou use um modelo maior.'); return JSON.parse(m[0]); }
+function imgStats(c) {
+  const s = toCanvas(c, 200), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data;
+  let sum = 0, sq = 0, n = 0, dark = 0, white = 0, transp = 0; const cols = new Set();
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 20) { transp++; continue; }
+    const l = lum(d, i); sum += l; sq += l * l; n++; if (l < 60) dark++; if (l > 230) white++;
+    cols.add((d[i] >> 5) << 6 | (d[i + 1] >> 5) << 3 | (d[i + 2] >> 5));
+  }
+  const m = sum / Math.max(1, n), sd = Math.sqrt(Math.max(0, sq / Math.max(1, n) - m * m)), tot = d.length / 4;
+  return `tamanho ${c.width}×${c.height}px; luminância média ${m.toFixed(0)}/255; desvio ${sd.toFixed(0)}; pixels escuros ${(dark / tot * 100).toFixed(0)}%; pixels brancos ${(white / tot * 100).toFixed(0)}%; transparente ${(transp / tot * 100).toFixed(0)}%; cores distintas (aprox.) ${cols.size}`;
+}
+async function withBusy(btn, st, fn) {
+  btn.disabled = true; st.textContent = 'Consultando a IA…';
+  try { await fn(); } catch (e) {
+    console.error(e); st.innerHTML = esc(e.message || String(e)) + (aiReady() ? '' : ' <span class="link" data-go="config">Configurar motor de IA</span>');
+  } finally { btn.disabled = false; }
+}
+updateAiBadge();
+$('#ai-claude-btn').hidden = !IN_ARTIFACT;
+
+/* ---------- navegação ---------- */
+function showTool(t) {
+  state.tool = t;
+  $$('#tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
+  $$('.tool').forEach(s => s.hidden = s.dataset.tool !== t);
+  if (t !== 'mockup') M.spinning = false;
+  if (t === 'config') openAiModal();
+  try { if (location.hash !== '#' + t) history.replaceState(null, '', '#' + t); } catch (e) { }
+  refresh();
+}
+$$('#tools button').forEach(b => b.onclick = () => showTool(b.dataset.tool));
+function refresh() {
+  const t = state.tool;
+  if (t === 'vetor') runTrace();
+  else if (t === 'foto') runPhoto();
+  else if (t === 'fundo') showBg();
+  else if (t === 'fontes') renderFonts();
+  else if (t === 'mockup') buildArt().then(drawMockup);
+  else if (t === 'projetos') renderProjects();
+}
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('[data-go]'); if (g) { showTool(g.dataset.go); if (g.dataset.go === 'config') showCfg('ia'); } });
+function showCfg(k) { $$('#cfg-nav button').forEach(b => b.classList.toggle('on', b.dataset.cfg === k)); $$('.card[data-cfg]').forEach(c => c.hidden = c.dataset.cfg !== k); if (k === 'pref') fillPrefs(); }
+$$('#cfg-nav button').forEach(b => b.onclick = () => showCfg(b.dataset.cfg));
+
+/* ---------- upload ---------- */
+async function loadFile(f) {
+  if (!f || !f.type.startsWith('image/')) return;
+  const img = await loadImg(URL.createObjectURL(f));
+  setSource(toCanvas(img, 2400));
+}
+function setSource(c) {
+  state.src = c; state.trace = null; state.svg = ''; state.photo = null; state.bgResult = null;
+  $('#thumb').src = c.toDataURL('image/png');
+  document.body.classList.add('has-img');
+  refresh();
+}
+$('#file').onchange = e => loadFile(e.target.files[0]);
+document.addEventListener('dragover', e => { e.preventDefault(); const d = $('#dz'); if (d) d.classList.add('over'); });
+document.addEventListener('drop', e => { e.preventDefault(); if (e.target.closest && e.target.closest('#m-canvas')) return; loadFile(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => { const it = [...e.clipboardData.items].find(i => i.type.startsWith('image/')); if (it) loadFile(it.getAsFile()); });
+
+/* ================= VETORIZAÇÃO ================= */
+const fmt = n => (Math.round(n * 100) / 100).toString();
+function includeLayer(p, mode) {
+  if (mode === 'pb') return p.r < 128;
+  return !$('#v-white').checked || (0.299 * p.r + 0.587 * p.g + 0.114 * p.b) < 235;
+}
+function runTrace() {
+  const view = $('#v-view');
+  if (!state.src) return emptyMsg(view);
+  if (typeof ImageTracer === 'undefined') { view.innerHTML = '<div class="empty">Não consegui carregar o motor de vetorização. Verifique a internet.</div>'; return; }
+  const mode = $('#v-mode').value;
+  $$('[data-pb]').forEach(e => e.hidden = mode !== 'pb');
+  $$('[data-cor]').forEach(e => e.hidden = mode !== 'cor');
+  const c = toCanvas(state.src, +$('#v-res').value, +$('#v-blur').value);
+  const x = c.getContext('2d');
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data;
+  const inv = $('#v-inv').checked, t = +$('#v-lim').value;
+  for (let i = 0; i < d.length; i += 4) {
+    const a = d[i + 3] / 255;
+    d[i] = d[i] * a + 255 * (1 - a); d[i + 1] = d[i + 1] * a + 255 * (1 - a); d[i + 2] = d[i + 2] * a + 255 * (1 - a); d[i + 3] = 255;
+    if (mode === 'pb') { let v = lum(d, i) < t ? 0 : 255; if (inv) v = 255 - v; d[i] = d[i + 1] = d[i + 2] = v; }
+  }
+  const det = +$('#v-det').value;
+  const opts = { ltres: det, qtres: det, pathomit: +$('#v-noise').value, blurradius: 0, linefilter: true, rightangleenhance: true, roundcoords: 2 };
+  if (mode === 'pb') opts.pal = [{ r: 0, g: 0, b: 0, a: 255 }, { r: 255, g: 255, b: 255, a: 255 }];
+  else Object.assign(opts, { numberofcolors: +$('#v-n').value, colorsampling: 2, colorquantcycles: 3, mincolorratio: 0 });
+  const td = ImageTracer.imagedataToTracedata(id, opts);
+  state.trace = { td, w: c.width, h: c.height, mode };
+  state.svg = buildSVG();
+  view.innerHTML = state.svg.replace('<svg ', '<svg class="out" ');
+  const s = view.querySelector('svg');
+  const k = Math.min(1, (view.clientWidth - 40) / c.width, (window.innerHeight - 170) / c.height);
+  s.style.width = c.width * k + 'px'; s.style.height = c.height * k + 'px';
+  let paths = 0; td.layers.forEach((l, i) => { if (includeLayer(td.palette[i], mode)) paths += l.length; });
+  $('#v-info').textContent = `${paths} contornos · ${c.width}×${c.height}px traçados`;
+}
+function svgPathData(layer) {
+  let s = '';
+  for (const p of layer) {
+    const g = p.segments; if (!g.length) continue;
+    s += `M${fmt(g[0].x1)} ${fmt(g[0].y1)}`;
+    for (const q of g) s += q.type === 'L' ? `L${fmt(q.x2)} ${fmt(q.y2)}` : `Q${fmt(q.x2)} ${fmt(q.y2)} ${fmt(q.x3)} ${fmt(q.y3)}`;
+    s += 'Z';
+  }
+  return s;
+}
+function buildSVG() {
+  const { td, w, h, mode } = state.trace;
+  const wmm = +$('#v-mm').value || 100, hmm = wmm * h / w;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${fmt(wmm)}mm" height="${fmt(hmm)}mm" viewBox="0 0 ${w} ${h}">`;
+  td.layers.forEach((layer, i) => {
+    const p = td.palette[i];
+    if (!includeLayer(p, mode)) return;
+    const dstr = svgPathData(layer);
+    if (dstr) s += `<path fill="${mode === 'pb' ? '#000000' : `rgb(${p.r},${p.g},${p.b})`}" fill-rule="evenodd" d="${dstr}"/>`;
+  });
+  return s + '</svg>';
+}
+function buildDXF() {
+  const { td, w, h, mode } = state.trace;
+  const k = (+$('#v-mm').value || 100) / w;
+  const out = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '4', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'];
+  td.layers.forEach((layer, li) => {
+    const p = td.palette[li];
+    if (!includeLayer(p, mode)) return;
+    const lname = mode === 'pb' ? 'GRAVACAO' : 'COR' + li;
+    for (const path of layer) {
+      const g = path.segments; if (!g.length) continue;
+      const pts = [[g[0].x1, g[0].y1]];
+      for (const q of g) {
+        if (q.type === 'L') pts.push([q.x2, q.y2]);
+        else for (let t = 0.25; t <= 1.0001; t += 0.25) { const a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t; pts.push([a * q.x1 + b * q.x2 + c * q.x3, a * q.y1 + b * q.y2 + c * q.y3]); }
+      }
+      out.push('0', 'POLYLINE', '8', lname, '66', '1', '70', '1');
+      for (const [x, y] of pts) out.push('0', 'VERTEX', '8', lname, '10', (x * k).toFixed(3), '20', ((h - y) * k).toFixed(3));
+      out.push('0', 'SEQEND', '8', lname);
+    }
+  });
+  out.push('0', 'ENDSEC', '0', 'EOF');
+  return out.join('\r\n');
+}
+const traceLater = debounce(runTrace, 250);
+['v-lim', 'v-n', 'v-blur', 'v-det', 'v-noise', 'v-res'].forEach(id => bindVal(id, traceLater));
+['v-mode', 'v-inv', 'v-white'].forEach(id => $('#' + id).addEventListener('change', runTrace));
+$('#v-mm').addEventListener('change', () => { if (state.trace) state.svg = buildSVG(); });
+$('#v-svg').onclick = () => { if (!state.trace) return; state.svg = buildSVG(); download(new Blob([state.svg], { type: 'image/svg+xml' }), 'vetor.svg'); };
+$('#v-dxf').onclick = () => {
+  if (!state.trace) return;
+  if (IN_ARTIFACT) download(zipOne('vetor.dxf', buildDXF()), 'vetor-dxf.zip');
+  else download(new Blob([buildDXF()], { type: 'application/dxf' }), 'vetor.dxf');
+};
+$('#v-ai').onclick = () => {
+  if (!state.src) return toast('Envie uma imagem primeiro.');
+  const st = $('#v-ai-st');
+  withBusy($('#v-ai'), st, async () => {
+    const t = await aiAsk({
+      system: 'Você é especialista em preparar arquivos para gravação e corte a laser (LightBurn, LaserGRBL). Você ajusta os parâmetros de vetorização do ImageTracer para gerar contornos limpos, fechados e com poucos nós.',
+      prompt: `Analise a imagem${aiVision() ? ' anexada' : ''} e escolha os parâmetros.\nEstatísticas: ${imgStats(state.src)}.\nObjetivo: ${$('#v-goal').value}.\nParâmetros:\n- modo: "pb" (uma cor, para gravação/corte) ou "cor" (camadas por cor)\n- limiar: 1 a 254 (luminância abaixo vira preto; só no modo pb)\n- cores: 2 a 16 (só no modo cor)\n- suavizacao: 0 a 5 (desfoque antes de traçar; tira serrilhado)\n- detalhe: 0.2 a 5 (menor = mais fiel e mais nós)\n- ruido: 0 a 60 (descarta manchas menores que N px)\n- resolucao: 300 a 1800 (px do traçado)\n- inverter: true ou false (fundo escuro com desenho claro deve ser invertido)\nFormato: {"modo":"pb","limiar":128,"cores":6,"suavizacao":1,"detalhe":1,"ruido":8,"resolucao":900,"inverter":false,"motivo":"uma frase curta"}`,
+      image: state.src, json: true, maxTokens: 600
+    });
+    const j = parseJSON(t);
+    if (j.modo === 'pb' || j.modo === 'cor') $('#v-mode').value = j.modo;
+    if (j.limiar != null) setVal('v-lim', Math.round(clamp(+j.limiar, 1, 254)));
+    if (j.cores != null) setVal('v-n', Math.round(clamp(+j.cores, 2, 16)));
+    if (j.suavizacao != null) setVal('v-blur', Math.round(clamp(+j.suavizacao, 0, 5) * 2) / 2);
+    if (j.detalhe != null) setVal('v-det', Math.round(clamp(+j.detalhe, 0.2, 5) * 10) / 10);
+    if (j.ruido != null) setVal('v-noise', Math.round(clamp(+j.ruido, 0, 60)));
+    if (j.resolucao != null) setVal('v-res', Math.round(clamp(+j.resolucao, 300, 1800) / 100) * 100);
+    if (j.inverter != null) $('#v-inv').checked = !!j.inverter;
+    runTrace(); st.textContent = 'IA: ' + (j.motivo || 'ajustes aplicados.');
+  });
+};
+
+/* ================= FOTOGRAVAÇÃO ================= */
+const KERNELS = {
+  floyd: [16, [1, 0, 7], [-1, 1, 3], [0, 1, 5], [1, 1, 1]],
+  atkinson: [8, [1, 0, 1], [2, 0, 1], [-1, 1, 1], [0, 1, 1], [1, 1, 1], [0, 2, 1]],
+  jarvis: [48, [1, 0, 7], [2, 0, 5], [-2, 1, 3], [-1, 1, 5], [0, 1, 7], [1, 1, 5], [2, 1, 3], [-2, 2, 1], [-1, 2, 3], [0, 2, 5], [1, 2, 3], [2, 2, 1]],
+  stucki: [42, [1, 0, 8], [2, 0, 4], [-2, 1, 2], [-1, 1, 4], [0, 1, 8], [1, 1, 4], [2, 1, 2], [-2, 2, 1], [-1, 2, 2], [0, 2, 4], [1, 2, 2], [2, 2, 1]]
+};
+function bayer(n) { let m = [[0]]; while (m.length < n) { const s = m.length, r = []; for (let y = 0; y < s * 2; y++) { r[y] = []; for (let x = 0; x < s * 2; x++) { const b = m[y % s][x % s] * 4; r[y][x] = b + [[0, 2], [3, 1]][y < s ? 0 : 1][x < s ? 0 : 1]; } } m = r; } return m; }
+const BAYER8 = bayer(8);
+function runPhoto() {
+  const view = $('#f-view');
+  if (!state.src) return emptyMsg(view);
+  const alg = $('#f-alg').value;
+  $$('[data-cell]').forEach(e => e.hidden = !['halftone', 'linhas'].includes(alg));
+  const dpi = +$('#f-dpi').value || 318, mm = +$('#f-mm').value || 80;
+  let W = Math.min(3000, Math.round(mm / 25.4 * dpi));
+  const H = Math.round(W * state.src.height / state.src.width);
+  const c = mk(W, H), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(state.src, 0, 0, W, H);
+  const id = x.getImageData(0, 0, W, H), d = id.data, N = W * H, g = new Float32Array(N);
+  const bri = +$('#f-bri').value, con = +$('#f-con').value, gam = +$('#f-gam').value, inv = $('#f-inv').checked;
+  for (let p = 0, i = 0; p < N; p++, i += 4) {
+    let v = lum(d, i) / 255; v = (v - 0.5) * con + 0.5 + bri; v = Math.min(1, Math.max(0, v)); v = Math.pow(v, 1 / gam); if (inv) v = 1 - v; g[p] = v;
+  }
+  const o = new Uint8ClampedArray(N);
+  const cell = +$('#f-cell').value;
+  if (KERNELS[alg]) {
+    const [div, ...ks] = KERNELS[alg];
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+      const p = y * W + xx, old = g[p], nv = old < 0.5 ? 0 : 1, err = old - nv; o[p] = nv * 255;
+      for (const [dx, dy, wt] of ks) { const X = xx + dx, Y = y + dy; if (X >= 0 && X < W && Y < H) g[Y * W + X] += err * wt / div; }
+    }
+  } else if (alg === 'bayer') {
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const p = y * W + xx; o[p] = g[p] > (BAYER8[y & 7][xx & 7] + 0.5) / 64 ? 255 : 0; }
+  } else if (alg === 'linhas') {
+    const a = Math.PI / 4, ca = Math.cos(a), sa = Math.sin(a);
+    for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) { const p = y * W + xx, ph = (((xx * ca + y * sa) % cell) + cell) % cell / cell; o[p] = ph < (1 - g[p]) ? 0 : 255; }
+  } else if (alg === 'pontilhismo') {
+    let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    for (let p = 0; p < N; p++) o[p] = rnd() < Math.pow(1 - g[p], 1.4) * 0.85 ? 0 : 255;
+  } else if (alg === 'cinza') {
+    for (let p = 0; p < N; p++) o[p] = g[p] * 255;
+  }
+  if (alg === 'halftone') {
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#000';
+    for (let cy = 0; cy < H; cy += cell) for (let cx = 0; cx < W; cx += cell) {
+      let s = 0, n = 0;
+      for (let y = cy; y < Math.min(H, cy + cell); y++) for (let xx = cx; xx < Math.min(W, cx + cell); xx++) { s += g[y * W + xx]; n++; }
+      const dark = 1 - s / n, r = cell * 0.5 * Math.SQRT2 * Math.sqrt(dark);
+      if (r > 0.3) { x.beginPath(); x.arc(cx + cell / 2, cy + cell / 2, r, 0, Math.PI * 2); x.fill(); }
+    }
+  } else {
+    for (let p = 0, i = 0; p < N; p++, i += 4) { d[i] = d[i + 1] = d[i + 2] = o[p]; d[i + 3] = 255; }
+    x.putImageData(id, 0, 0);
+  }
+  state.photo = { canvas: c, dpi };
+  c.className = 'out'; view.innerHTML = ''; view.appendChild(c);
+  const k = Math.min(1, (view.clientWidth - 40) / W, (window.innerHeight - 170) / H);
+  c.style.width = W * k + 'px'; c.style.imageRendering = k < 1 ? 'auto' : 'pixelated';
+  $('#f-info').textContent = `${W}×${H}px · ${dpi} DPI · ${mm}×${(mm * H / W).toFixed(1)} mm`;
+}
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xffffffff; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
+async function pngWithDpi(canvas, dpi) {
+  const buf = new Uint8Array(await (await canvasBlob(canvas)).arrayBuffer());
+  const ppm = Math.round(dpi / 0.0254), chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
+  dv.setUint32(0, 9); chunk.set([112, 72, 89, 115], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
+  dv.setUint32(17, CRC(chunk.subarray(4, 17)));
+  const out = new Uint8Array(buf.length + 21); out.set(buf.subarray(0, 33)); out.set(chunk, 33); out.set(buf.subarray(33), 54);
+  return new Blob([out], { type: 'image/png' });
+}
+const photoLater = debounce(runPhoto, 150);
+['f-bri', 'f-con', 'f-gam', 'f-cell'].forEach(id => bindVal(id, photoLater));
+['f-alg', 'f-inv', 'f-mm', 'f-dpi'].forEach(id => $('#' + id).addEventListener('change', runPhoto));
+$('#f-png').onclick = async () => { if (state.photo) download(await pngWithDpi(state.photo.canvas, state.photo.dpi), 'fotogravacao.png'); };
+$('#f-ai').onclick = () => {
+  if (!state.src) return toast('Envie uma imagem primeiro.');
+  const st = $('#f-ai-st');
+  withBusy($('#f-ai'), st, async () => {
+    const t = await aiAsk({
+      system: 'Você é especialista em fotogravação a laser. Escolhe o algoritmo de pontilhado e o tratamento de imagem certos para cada material, pensando em como o laser queima (madeira escurece, ardósia e inox pintado clareiam, acrílico espelhado remove a camada).',
+      prompt: `Material: ${$('#f-mat').value}.\nEstatísticas da foto: ${imgStats(state.src)}.\nOpções:\n- algoritmo: "jarvis","floyd","atkinson","stucki","bayer","halftone","linhas","pontilhismo","cinza"\n- brilho: -0.5 a 0.5\n- contraste: 0.3 a 3\n- gama: 0.3 a 3\n- celula: 3 a 24 (só halftone/linhas)\n- inverter: true para materiais em que o laser clareia (ardósia, inox pintado escuro, vidro, couro escuro)\nFormato: {"algoritmo":"jarvis","brilho":0,"contraste":1.2,"gama":1,"celula":6,"inverter":false,"motivo":"uma frase curta"}`,
+      image: state.src, json: true, maxTokens: 500
+    });
+    const j = parseJSON(t);
+    if ([...$('#f-alg').options].some(o => o.value === j.algoritmo)) $('#f-alg').value = j.algoritmo;
+    if (j.brilho != null) setVal('f-bri', clamp(+j.brilho, -0.5, 0.5).toFixed(2));
+    if (j.contraste != null) setVal('f-con', clamp(+j.contraste, 0.3, 3).toFixed(2));
+    if (j.gama != null) setVal('f-gam', clamp(+j.gama, 0.3, 3).toFixed(2));
+    if (j.celula != null) setVal('f-cell', Math.round(clamp(+j.celula, 3, 24)));
+    if (j.inverter != null) $('#f-inv').checked = !!j.inverter;
+    runPhoto(); st.textContent = 'IA: ' + (j.motivo || 'ajustes aplicados.');
+  });
+};
+
+/* ================= REMOVER FUNDO ================= */
+function showBg() {
+  const view = $('#b-view');
+  if (!state.src) return emptyMsg(view);
+  const c = state.bgResult || state.src;
+  const img = new Image(); img.src = c.toDataURL('image/png'); img.className = 'out checker';
+  img.style.maxHeight = (window.innerHeight - 170) + 'px';
+  view.innerHTML = ''; view.appendChild(img);
+  if (!state.bgResult) view.insertAdjacentHTML('beforeend', '<div class="info">Imagem original — escolha um método ao lado.</div>');
+}
+$('#b-color').onclick = () => {
+  if (!state.src) return;
+  const c = mk(state.src.width, state.src.height), x = c.getContext('2d'); x.drawImage(state.src, 0, 0);
+  const W = c.width, H = c.height, id = x.getImageData(0, 0, W, H), d = id.data, tol = +$('#b-tol').value;
+  const seen = new Uint8Array(W * H), stack = [];
+  const seeds = []; for (let i = 0; i < W; i += 4) seeds.push([i, 0], [i, H - 1]); for (let j = 0; j < H; j += 4) seeds.push([0, j], [W - 1, j]);
+  for (const [sx, sy] of seeds) {
+    const s0 = (sy * W + sx); if (seen[s0]) continue;
+    const r0 = d[s0 * 4], g0 = d[s0 * 4 + 1], b0 = d[s0 * 4 + 2];
+    stack.push(s0);
+    while (stack.length) {
+      const p = stack.pop(); if (seen[p]) continue;
+      const i = p * 4, dist = Math.abs(d[i] - r0) + Math.abs(d[i + 1] - g0) + Math.abs(d[i + 2] - b0);
+      if (dist > tol * 1.5 && d[i + 3] > 10) continue;
+      seen[p] = 1; d[i + 3] = 0;
+      const px = p % W, py = (p / W) | 0;
+      if (px > 0) stack.push(p - 1); if (px < W - 1) stack.push(p + 1); if (py > 0) stack.push(p - W); if (py < H - 1) stack.push(p + W);
+    }
+  }
+  x.putImageData(id, 0, 0); state.bgResult = c; showBg();
+};
+$('#b-ai').onclick = async () => {
+  if (!state.src) return;
+  const st = $('#b-status'); st.textContent = 'Carregando modelo de IA (só na primeira vez)…';
+  try {
+    const mod = await import('https://esm.sh/@imgly/background-removal@1.4.5');
+    const fn = mod.removeBackground || mod.default;
+    const blob = await fn(await canvasBlob(state.src), { progress: (k, cur, tot) => { st.textContent = `Processando… ${tot ? Math.round(cur / tot * 100) + '%' : ''}`; } });
+    const img = await loadImg(URL.createObjectURL(blob));
+    state.bgResult = toCanvas(img, 2400); st.textContent = 'Pronto.'; showBg();
+  } catch (e) { console.error(e); st.textContent = 'Não foi possível usar a IA neste navegador. Use a remoção por cor.'; }
+};
+$('#b-use').onclick = () => { if (state.bgResult) { const c = state.bgResult; setSource(c); state.bgResult = c; showBg(); } };
+$('#b-png').onclick = async () => { const c = state.bgResult || state.src; if (c) download(await canvasBlob(c), 'sem-fundo.png'); };
+
+/* ================= GERADOR DE NOMES ================= */
+const FONTS = [
+  ['Great Vibes', 'script'], ['Dancing Script', 'script'], ['Pacifico', 'script'], ['Allura', 'script'], ['Alex Brush', 'script'], ['Parisienne', 'script'],
+  ['Sacramento', 'script'], ['Satisfy', 'script'], ['Kaushan Script', 'script'], ['Cookie', 'script'], ['Yellowtail', 'script'], ['Tangerine', 'script'],
+  ['Pinyon Script', 'script'], ['Courgette', 'script'], ['Lobster', 'script'], ['Lobster Two', 'script'], ['Caveat', 'script'], ['Kalam', 'script'],
+  ['Bebas Neue', 'display'], ['Anton', 'display'], ['Oswald', 'display'], ['Playfair Display', 'display'], ['Cinzel', 'display'], ['Abril Fatface', 'display'],
+  ['Righteous', 'display'], ['Bungee', 'display'], ['Monoton', 'display'], ['Permanent Marker', 'display'], ['Amatic SC', 'display'], ['Rye', 'display']
+];
+function renderFonts() {
+  const txt = $('#t-text').value || 'Nome', cat = $('#t-cat').value, grid = $('#t-grid');
+  grid.innerHTML = '';
+  FONTS.filter(f => cat === 'all' || f[1] === cat).forEach(([name]) => {
+    const card = document.createElement('div'); card.className = 'fcard';
+    card.innerHTML = `<div class="prev" style="font-family:'${name}'"></div><small>${name}</small><div class="btns"><button data-a="vet">Vetorizar</button><button data-a="png">PNG</button></div>`;
+    card.querySelector('.prev').textContent = txt;
+    card.querySelector('[data-a=vet]').onclick = async () => { setSource(await textCanvas(txt, name)); $('#v-mode').value = 'pb'; $('#v-inv').checked = false; setVal('v-lim', 128); showTool('vetor'); };
+    card.querySelector('[data-a=png]').onclick = async () => download(await canvasBlob(await textCanvas(txt, name)), name.replace(/\s/g, '-') + '.png');
+    grid.appendChild(card);
+  });
+}
+async function textCanvas(txt, font) {
+  await document.fonts.load(`220px "${font}"`, txt);
+  const probe = mk(10, 10).getContext('2d'); probe.font = `220px "${font}"`;
+  const m = probe.measureText(txt);
+  const asc = m.actualBoundingBoxAscent || 180, desc = m.actualBoundingBoxDescent || 60;
+  const left = m.actualBoundingBoxLeft || 0, w = (m.actualBoundingBoxRight || m.width) + left;
+  const pad = 40, c = mk(w + pad * 2, asc + desc + pad * 2), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = '#000'; x.font = `220px "${font}"`; x.textBaseline = 'alphabetic';
+  x.fillText(txt, pad + left, pad + asc);
+  return c;
+}
+$('#t-text').addEventListener('input', debounce(renderFonts, 120));
+$('#t-cat').addEventListener('change', renderFonts);
+
+/* ================= MOCKUP COM MEDIDAS REAIS ================= */
+const mc = $('#m-canvas'), mx = mc.getContext('2d'), CW = 800, CH = 600, TILT = 0.13;
+const M = { ax: 0, ay: 0, aw: 60, art: null, mask: null, tinted: null, pa: null, paKey: '', photo: null, ppm: 1, spinning: false };
+const MATS = {
+  inox: { n: 'Inox escovado', body: '#c3c9cf', tint: '#3a3f45', metal: true },
+  preto: { n: 'Pintado preto', body: '#1e1f22', tint: '#d9dde1' },
+  branco: { n: 'Pintado branco', body: '#efefec', tint: '#8c9299' },
+  azul: { n: 'Pintado azul', body: '#1f4e8c', tint: '#dfe5ea' },
+  rosa: { n: 'Pintado rosa', body: '#e3a0b4', tint: '#f6f1f2' },
+  verde: { n: 'Pintado verde', body: '#2f5d46', tint: '#e2e7e3' },
+  aluminio: { n: 'Alumínio anodizado', body: '#7b8794', tint: '#eef1f4', metal: true },
+  mdf: { n: 'MDF cru', body: '#d2b083', tint: '#4a2a12', wood: true, op: 'multiply' },
+  madeira: { n: 'Madeira', body: '#c58c52', tint: '#3b2412', wood: true, op: 'multiply' },
+  bambu: { n: 'Bambu', body: '#dcc08e', tint: '#5a3516', wood: true, op: 'multiply' },
+  acrilico: { n: 'Acrílico transparente', body: '#cfe3ff', tint: '#ffffff', glass: true },
+  couro: { n: 'Couro', body: '#7a4a2a', tint: '#2a160b', op: 'multiply' },
+  ardosia: { n: 'Ardósia', body: '#2e3236', tint: '#d8d8d4' },
+  foto: { n: 'Cor da foto', body: '#888888', tint: '#2a1a10', op: 'multiply' }
+};
+const ITEMS = {
+  copo: { kind: 'cyl', top: 'lid', mats: ['preto', 'inox', 'branco', 'azul', 'rosa', 'verde'], presets: [
+    { n: 'Copo térmico 473 ml', d1: 88, d2: 170, mt: 18, mb: 14 },
+    { n: 'Copo térmico 710 ml', d1: 92, d2: 200, mt: 20, mb: 16 },
+    { n: 'Copo térmico 1,2 L', d1: 100, d2: 240, mt: 22, mb: 18 },
+    { n: 'Caneca 325 ml (com alça)', d1: 82, d2: 95, mt: 8, mb: 8, handle: true },
+    { n: 'Caneca 450 ml (com alça)', d1: 88, d2: 115, mt: 10, mb: 10, handle: true },
+    { n: 'Personalizado', d1: 85, d2: 180, mt: 15, mb: 15 }] },
+  garrafa: { kind: 'cyl', top: 'neck', mats: ['inox', 'preto', 'branco', 'azul', 'rosa', 'verde', 'aluminio'], presets: [
+    { n: 'Garrafa térmica 500 ml', d1: 70, d2: 170, mt: 12, mb: 12 },
+    { n: 'Garrafa térmica 750 ml', d1: 74, d2: 205, mt: 14, mb: 14 },
+    { n: 'Garrafa térmica 1 L', d1: 90, d2: 215, mt: 16, mb: 16 },
+    { n: 'Squeeze alumínio 600 ml', d1: 70, d2: 180, mt: 12, mb: 10 },
+    { n: 'Personalizado', d1: 75, d2: 200, mt: 12, mb: 12 }] },
+  faca: { kind: 'knife', mats: ['inox'], presets: [
+    { n: 'Faca do chef 8″', d1: 200, d2: 45, mt: 4, style: [0.65, 0.15] },
+    { n: 'Faca de churrasco 6″', d1: 150, d2: 28, mt: 3, style: [0.72, 0.35] },
+    { n: 'Santoku 7″', d1: 180, d2: 45, mt: 4, style: [0.55, 0.85] },
+    { n: 'Canivete', d1: 75, d2: 18, mt: 2, style: [0.6, 0.3] },
+    { n: 'Personalizado', d1: 160, d2: 35, mt: 3, style: [0.65, 0.2] }] },
+  chaveiro: { kind: 'flat', mats: ['mdf', 'acrilico', 'inox', 'couro', 'madeira', 'preto'], ring: true, presets: [
+    { n: 'Redondo Ø 40 mm', shape: 'round', d1: 40, d2: 40, mt: 3 },
+    { n: 'Redondo Ø 50 mm', shape: 'round', d1: 50, d2: 50, mt: 3 },
+    { n: 'Retangular 50 × 30 mm', shape: 'rect', d1: 50, d2: 30, mt: 3 },
+    { n: 'Coração 45 × 40 mm', shape: 'heart', d1: 45, d2: 40, mt: 4 },
+    { n: 'Personalizado (retangular)', shape: 'rect', d1: 60, d2: 25, mt: 3 }] },
+  tabua: { kind: 'flat', mats: ['madeira', 'bambu', 'mdf'], presets: [
+    { n: 'Tábua 30 × 20 cm', shape: 'board', d1: 300, d2: 200, mt: 15 },
+    { n: 'Tábua 40 × 25 cm', shape: 'board', d1: 400, d2: 250, mt: 18 },
+    { n: 'Tábua redonda Ø 30 cm', shape: 'round', d1: 300, d2: 300, mt: 15 },
+    { n: 'Personalizado', shape: 'board', d1: 350, d2: 220, mt: 15 }] },
+  placa: { kind: 'flat', mats: ['acrilico', 'mdf', 'inox', 'ardosia', 'preto'], presets: [
+    { n: 'Placa 15 × 15 cm', shape: 'rect', d1: 150, d2: 150, mt: 8 },
+    { n: 'Placa 20 × 30 cm', shape: 'rect', d1: 200, d2: 300, mt: 10 },
+    { n: 'Placa A4 (210 × 297)', shape: 'rect', d1: 210, d2: 297, mt: 10 },
+    { n: 'Personalizado', shape: 'rect', d1: 100, d2: 60, mt: 5 }] },
+  foto: { kind: 'photo', mats: ['foto'], presets: [{ n: 'Foto do produto', d1: 100, d2: 75, mt: 0 }] }
+};
+function G() {
+  const key = $('#m-item').value, it = ITEMS[key], p = it.presets[+$('#m-preset').value] || it.presets[0];
+  const g = { key, it, p, kind: it.kind, d1: Math.max(5, +$('#m-d1').value || p.d1), d2: Math.max(5, +$('#m-d2').value || p.d2), mt: Math.max(0, +$('#m-mt').value || 0), mb: Math.max(0, +$('#m-mb').value || 0), mat: MATS[$('#m-mat').value] || MATS.inox, body: $('#m-body').value };
+  if (g.kind === 'cyl') { g.C = Math.PI * g.d1; g.area = { x: -g.C / 2, y: g.mt, w: g.C, h: Math.max(1, g.d2 - g.mt - g.mb) }; }
+  return g;
+}
+const isCyl = () => ITEMS[$('#m-item').value].kind === 'cyl';
+const artRatio = () => M.mask ? M.mask.height / M.mask.width : 1;
+
+function fillPresets() {
+  const it = ITEMS[$('#m-item').value];
+  $('#m-preset').innerHTML = it.presets.map((p, i) => `<option value="${i}">${p.n}</option>`).join('');
+  $('#m-mat').innerHTML = it.mats.map(k => `<option value="${k}">${MATS[k].n}</option>`).join('');
+  applyPreset();
+}
+function applyPreset() {
+  const it = ITEMS[$('#m-item').value], p = it.presets[+$('#m-preset').value], k = it.kind;
+  $('#m-d1').value = p.d1; $('#m-d2').value = p.d2; $('#m-mt').value = p.mt; $('#m-mb').value = p.mb || 0;
+  const round = p.shape === 'round';
+  $('#m-d1-l').textContent = k === 'cyl' ? 'Diâmetro (mm)' : k === 'knife' ? 'Compr. da lâmina (mm)' : k === 'photo' ? 'Largura real na foto (mm)' : round ? 'Diâmetro (mm)' : 'Largura (mm)';
+  $('#m-d2-l').textContent = k === 'cyl' ? 'Altura do corpo (mm)' : k === 'knife' ? 'Largura da lâmina (mm)' : 'Altura (mm)';
+  $('#m-mt-l').textContent = k === 'cyl' ? 'Margem sup. (mm)' : 'Margem (mm)';
+  $('#m-d2-w').hidden = round || k === 'photo';
+  $('#m-mt-w').hidden = k === 'photo';
+  $('#m-mb-w').hidden = k !== 'cyl';
+  $$('[data-cyl]').forEach(e => e.hidden = k !== 'cyl');
+  applyMat();
+  resetArt();
+}
+function applyMat() { const m = MATS[$('#m-mat').value]; $('#m-body').value = m.body; $('#m-tint').value = m.tint; recolor(); }
+
+// ---- arte ----
+function svgToCanvas(svg, maxW) {
+  const { w, h } = state.trace, k = Math.min(1, maxW / w);
+  const s = svg.replace(/width="[^"]+" height="[^"]+"/, `width="${w * k * 2}" height="${h * k * 2}"`);
+  return loadImg(URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' }))).then(img => { const c = mk(img.width, img.height); c.getContext('2d').drawImage(img, 0, 0); return c; });
+}
+async function buildArt() {
+  const src = $('#m-src').value;
+  let c = null;
+  if (src === 'vetor' && !state.svg && state.src && typeof ImageTracer !== 'undefined') runTrace();
+  if (src === 'foto' && !state.photo && state.src) runPhoto();
+  if (src === 'vetor' && state.svg) c = await svgToCanvas(state.svg, 900);
+  else if (src === 'foto' && state.photo) c = state.photo.canvas;
+  else if (state.src) c = state.src;
+  M.art = c; buildMask();
+}
+function buildMask() {
+  if (!M.art) { M.mask = M.tinted = null; return; }
+  const a = M.art, k = Math.min(1, 1000 / Math.max(a.width, a.height));
+  const c = mk(a.width * k, a.height * k), x = c.getContext('2d'); x.drawImage(a, 0, 0, c.width, c.height);
+  const id = x.getImageData(0, 0, c.width, c.height), d = id.data, inv = $('#m-inv').checked;
+  for (let i = 0; i < d.length; i += 4) { let m = 1 - lum(d, i) / 255; if (inv) m = 1 - m; d[i + 3] = m * d[i + 3]; d[i] = d[i + 1] = d[i + 2] = 0; }
+  x.putImageData(id, 0, 0); M.mask = c; recolor();
+}
+function recolor() {
+  if (!M.mask) { M.tinted = null; return; }
+  const c = mk(M.mask.width, M.mask.height), x = c.getContext('2d');
+  x.drawImage(M.mask, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = $('#m-tint').value; x.fillRect(0, 0, c.width, c.height);
+  M.tinted = c; M.paKey = '';
+}
+function placedArt() { // arte já rotacionada (para envolver no cilindro)
+  const rot = +$('#m-rot').value, key = rot + '|' + M.tinted.width + '|' + $('#m-tint').value + '|' + $('#m-inv').checked;
+  if (M.paKey !== key) {
+    const t = M.tinted, a = rot * Math.PI / 180, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+    const c = mk(t.width * cs + t.height * sn, t.width * sn + t.height * cs), x = c.getContext('2d');
+    x.translate(c.width / 2, c.height / 2); x.rotate(a); x.drawImage(t, -t.width / 2, -t.height / 2);
+    M.pa = c; M.paKey = key;
+  }
+  const k = M.aw / M.tinted.width;
+  return { c: M.pa, w: M.pa.width * k, h: M.pa.height * k };
+}
+function setArtW(w) {
+  const g = G(), max = g.kind === 'cyl' ? g.C : Math.max(g.d1, g.d2) * 1.5;
+  M.aw = clamp(Math.round(w * 2) / 2, 2, max);
+  $('#m-w').value = M.aw; $('#m-wr').max = Math.ceil(max); $('#m-wr').value = M.aw;
+}
+function areaOf(g) {
+  if (g.kind === 'cyl') return g.area;
+  const D = flatDef(g); return D.area;
+}
+function resetArt() {
+  const g = G(), A = areaOf(g), r = artRatio();
+  if (g.kind === 'cyl') { M.ax = 0; M.ay = A.y + A.h / 2; setArtW(Math.min(g.C * 0.33, A.h * 0.8 / r)); }
+  else { M.ax = A.x + A.w / 2; M.ay = A.y + A.h / 2; setArtW(Math.min(A.w * 0.8, A.h * 0.8 / r)); }
+}
+function centerArt() { const g = G(), A = areaOf(g); M.ax = g.kind === 'cyl' ? 0 : A.x + A.w / 2; M.ay = A.y + A.h / 2; }
+function fitArt() {
+  const g = G(), A = areaOf(g), r = artRatio();
+  const maxW = g.kind === 'cyl' ? g.C * 0.45 / (+$('#m-copies').value) : A.w;
+  setArtW(Math.min(maxW, A.h / r) * 0.96); centerArt();
+}
+
+// ---- geometria dos itens planos ----
+function rr(p, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); p.moveTo(x + r, y); p.arcTo(x + w, y, x + w, y + h, r); p.arcTo(x + w, y + h, x, y + h, r); p.arcTo(x, y + h, x, y, r); p.arcTo(x, y, x + w, y, r); p.closePath(); }
+function flatDef(g) {
+  const p = g.p, m = g.mt;
+  if (g.kind === 'photo') {
+    const W = g.d1, H = M.photo ? W * M.photo.height / M.photo.width : W * 0.75, s = new Path2D(); s.rect(0, 0, W, H);
+    return { W, H, shape: s, area: { x: 0, y: 0, w: W, h: H }, top: 0, bottom: 0 };
+  }
+  if (g.kind === 'knife') {
+    const L = g.d1, Wb = g.d2, Lh = Math.max(55, L * 0.62), x0 = Lh + 6, [s1, tipY] = p.style || [0.65, 0.2];
+    const blade = new Path2D();
+    blade.moveTo(x0, 0); blade.lineTo(x0 + L * s1, 0); blade.quadraticCurveTo(x0 + L, 0, x0 + L, tipY * Wb);
+    blade.quadraticCurveTo(x0 + L * 0.92, Wb, x0 + L * 0.6, Wb); blade.lineTo(x0, Wb); blade.closePath();
+    const hh = Math.max(14, Math.min(Wb * 0.75, 26));
+    return { W: x0 + L, H: Math.max(Wb, hh + 2), shape: blade, knife: { L, Wb, Lh, x0, hh }, area: { x: x0 + m, y: Wb * 0.1 + m * 0.5, w: L * 0.68, h: Wb * 0.8 - m }, top: 0, bottom: 0 };
+  }
+  const shp = p.shape, W = g.d1, H = shp === 'round' ? g.d1 : g.d2, s = new Path2D();
+  let area, hole = null;
+  if (shp === 'round') { s.arc(W / 2, H / 2, W / 2, 0, Math.PI * 2); const a = (W - 2 * m) * 0.707; area = { x: (W - a) / 2, y: (H - a) / 2, w: a, h: a }; }
+  else if (shp === 'heart') {
+    s.moveTo(W / 2, H * 0.28); s.bezierCurveTo(W / 2, H * 0.05, W * 0.02, H * 0.0, W * 0.02, H * 0.32); s.bezierCurveTo(W * 0.02, H * 0.6, W * 0.35, H * 0.78, W / 2, H);
+    s.bezierCurveTo(W * 0.65, H * 0.78, W * 0.98, H * 0.6, W * 0.98, H * 0.32); s.bezierCurveTo(W * 0.98, H * 0.0, W / 2, H * 0.05, W / 2, H * 0.28); s.closePath();
+    area = { x: W * 0.2 + m * 0.5, y: H * 0.3, w: W * 0.6 - m, h: H * 0.4 };
+  } else { rr(s, 0, 0, W, H, shp === 'board' ? Math.min(W, H) * 0.06 : Math.min(W, H) * 0.04); area = { x: m, y: m, w: W - 2 * m, h: H - 2 * m }; }
+  if (g.it.ring) { hole = shp === 'heart' ? [W * 0.27, H * 0.2, 2.5] : [W / 2, Math.max(4.5, H * 0.1), 2.5]; if (shp !== 'heart') { area.y = Math.max(area.y, hole[1] + 4); area.h = H - m - area.y; if (shp === 'round') { area.h = Math.min(area.h, area.w); } } }
+  if (shp === 'board') { const r = H * 0.05; hole = [W * 0.06 + r, H / 2, r]; area.x = Math.max(area.x, hole[0] + r + m * 0.5); area.w = W - m - area.x; }
+  if (hole) { s.moveTo(hole[0] + hole[2], hole[1]); s.arc(hole[0], hole[1], hole[2], 0, Math.PI * 2); }
+  const stand = g.key === 'placa' && g.mat.glass;
+  return { W, H, shape: s, area, hole, top: g.it.ring ? 16 : 0, bottom: stand ? Math.max(12, H * 0.08) : 0, stand };
+}
+function fillMaterial(x, path, mat, body, x0, y0, w, h, ppm) {
+  if (mat.glass) {
+    x.fillStyle = 'rgba(200,225,255,.16)'; x.fill(path, 'evenodd');
+    x.save(); x.clip(path, 'evenodd'); const hg = x.createLinearGradient(x0, y0, x0 + w, y0 + h); hg.addColorStop(0, 'rgba(255,255,255,.22)'); hg.addColorStop(.4, 'rgba(255,255,255,0)'); x.fillStyle = hg; x.fillRect(x0, y0, w, h); x.restore();
+    x.strokeStyle = 'rgba(255,255,255,.6)'; x.lineWidth = 1.5 / ppm; x.stroke(path); return;
+  }
+  let gr;
+  if (mat.metal) { gr = x.createLinearGradient(x0, y0, x0, y0 + h); [[0, .35], [.3, -.05], [.5, .45], [.7, -.1], [1, -.35]].forEach(([p, k]) => gr.addColorStop(p, shade(body, k))); }
+  else if (mat.wood) { gr = x.createLinearGradient(x0, 0, x0 + w, 0); gr.addColorStop(0, shade(body, -.12)); gr.addColorStop(.5, shade(body, .1)); gr.addColorStop(1, shade(body, -.15)); }
+  else { gr = x.createRadialGradient(x0 + w * .35, y0 + h * .3, 0, x0 + w / 2, y0 + h / 2, Math.max(w, h) * .75); gr.addColorStop(0, shade(body, .12)); gr.addColorStop(1, shade(body, -.2)); }
+  x.fillStyle = gr; x.fill(path, 'evenodd');
+  if (mat.wood) {
+    x.save(); x.clip(path, 'evenodd'); x.strokeStyle = 'rgba(90,50,20,.16)'; x.lineWidth = 1.2 / ppm;
+    const n = Math.max(10, Math.round(w * ppm / 10));
+    for (let i = 0; i < n; i++) { x.beginPath(); const bx = x0 + (i + .5) * w / n + Math.sin(i * 2.1) * w / n * .4; for (let t = 0; t <= 1.001; t += .04) x.lineTo(bx + Math.sin(t * 9 + i) * w / n * .5, y0 + t * h); x.stroke(); }
+    x.restore();
+  }
+  if (mat.metal) { x.save(); x.clip(path, 'evenodd'); x.globalAlpha = .07; x.fillStyle = '#fff'; for (let i = 0; i < 60; i++) x.fillRect(x0, y0 + (i / 60) * h, w, .25 / ppm * 2); x.restore(); }
+}
+function dimLabel(text, x, y, align = 'center') {
+  mx.save(); mx.setTransform(1, 0, 0, 1, 0, 0); mx.font = '600 13px Inter,sans-serif'; mx.textAlign = align; mx.textBaseline = 'middle';
+  const w = mx.measureText(text).width + 12, bx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+  mx.fillStyle = 'rgba(20,20,20,.72)'; const p = new Path2D(); rr(p, bx, y - 11, w, 22, 6); mx.fill(p);
+  mx.fillStyle = '#fff'; mx.fillText(text, align === 'center' ? x : align === 'right' ? x - 6 : x + 6, y + 1); mx.restore();
+}
+function bgFill(dark) {
+  const bg = mx.createLinearGradient(0, 0, 0, CH);
+  if (dark) { bg.addColorStop(0, '#2b2f36'); bg.addColorStop(1, '#15171b'); } else { bg.addColorStop(0, '#eef0f2'); bg.addColorStop(1, '#cfd5da'); }
+  mx.fillStyle = bg; mx.fillRect(0, 0, CW, CH);
+}
+function drawFlat(g) {
+  const D = flatDef(g), mat = g.mat, body = g.body;
+  const totH = D.H + D.top + D.bottom, ppm = Math.min(700 / D.W, 500 / totH);
+  const ox = (CW - D.W * ppm) / 2, oy = (CH - totH * ppm) / 2 + D.top * ppm;
+  M.ppm = ppm;
+  if (g.kind === 'photo') {
+    if (!M.photo) { bgFill(false); mx.fillStyle = '#666'; mx.font = '18px Inter,sans-serif'; mx.textAlign = 'center'; mx.fillText('Escolha a foto do produto (clique em "Tipo" de novo)', 400, 300); mx.textAlign = 'start'; return; }
+    const k = Math.max(CW / M.photo.width, CH / M.photo.height), w = M.photo.width * k, h = M.photo.height * k;
+    mx.drawImage(M.photo, (CW - w) / 2, (CH - h) / 2, w, h);
+    const ppm2 = w / g.d1; M.ppm = ppm2;
+    mx.save(); mx.setTransform(ppm2, 0, 0, ppm2, (CW - w) / 2, (CH - h) / 2); drawFlatArt(D, mat); mx.restore();
+    return;
+  }
+  bgFill(mat.glass || g.key === 'placa' && mat.n === 'Ardósia');
+  mx.save(); mx.setTransform(ppm, 0, 0, ppm, ox, oy);
+  if (D.stand) { const st = new Path2D(); rr(st, D.W * .12, D.H - 2, D.W * .76, D.bottom + 2, 2); const sg = mx.createLinearGradient(0, D.H, 0, D.H + D.bottom); sg.addColorStop(0, '#6b4a2c'); sg.addColorStop(1, '#3b2715'); mx.fillStyle = sg; mx.fill(st); }
+  if (D.knife) drawKnifeHandle(D, ppm);
+  mx.save(); mx.shadowColor = 'rgba(0,0,0,.3)'; mx.shadowBlur = 24; mx.shadowOffsetY = 10;
+  if (!mat.glass) { mx.fillStyle = shade(body, -.2); mx.fill(D.shape, 'evenodd'); }
+  mx.restore();
+  fillMaterial(mx, D.shape, mat, body, 0, 0, D.W, D.H, ppm);
+  if (D.knife) { // fio da lâmina
+    const k = D.knife; mx.save(); mx.clip(D.shape); const eg = mx.createLinearGradient(0, k.Wb * .78, 0, k.Wb); eg.addColorStop(0, 'rgba(255,255,255,0)'); eg.addColorStop(1, 'rgba(255,255,255,.55)'); mx.fillStyle = eg; mx.fillRect(k.x0, k.Wb * .78, k.L, k.Wb * .22); mx.restore();
+  }
+  drawFlatArt(D, mat);
+  if (g.it.ring && D.hole) { mx.strokeStyle = '#9aa1a8'; mx.lineWidth = 1.6; mx.beginPath(); mx.arc(D.hole[0], D.hole[1] - 6.5, 7.5, 0, Math.PI * 2); mx.stroke(); }
+  if ($('#m-area').checked) { mx.setLineDash([6 / ppm, 4 / ppm]); mx.strokeStyle = 'rgba(217,72,15,.85)'; mx.lineWidth = 1.4 / ppm; mx.strokeRect(D.area.x, D.area.y, D.area.w, D.area.h); mx.setLineDash([]); }
+  mx.restore();
+  const wl = g.p.shape === 'round' ? `Ø ${f1(D.W)} mm` : g.kind === 'knife' ? `lâmina ${f1(g.d1)} × ${f1(g.d2)} mm` : `${f1(D.W)} mm`;
+  dimLabel(wl, CW / 2, Math.min(CH - 14, oy + (D.H + D.bottom) * ppm + 22));
+  if (g.p.shape !== 'round' && g.kind !== 'knife') dimLabel(`${f1(D.H)} mm`, Math.max(40, ox - 12), oy + D.H * ppm / 2, 'right');
+}
+function drawKnifeHandle(D, ppm) {
+  const k = D.knife, hy = Math.max(0, k.Wb * .08), h = new Path2D(); rr(h, 0, hy, k.Lh, k.hh, k.hh * .45);
+  const g = mx.createLinearGradient(0, hy, 0, hy + k.hh); g.addColorStop(0, '#4a2e1a'); g.addColorStop(.5, '#6d4426'); g.addColorStop(1, '#2e1c10');
+  mx.save(); mx.shadowColor = 'rgba(0,0,0,.3)'; mx.shadowBlur = 18; mx.shadowOffsetY = 8; mx.fillStyle = g; mx.fill(h); mx.restore();
+  mx.fillStyle = '#c9ced3'; [.25, .55, .82].forEach(t => { mx.beginPath(); mx.arc(k.Lh * t, hy + k.hh / 2, Math.min(3, k.hh * .14), 0, Math.PI * 2); mx.fill(); });
+  const b = mx.createLinearGradient(0, 0, 0, k.Wb); b.addColorStop(0, '#d6dbe0'); b.addColorStop(1, '#8e969e'); mx.fillStyle = b; mx.fillRect(k.Lh - 1, 0, 7, Math.max(k.Wb, hy + k.hh));
+}
+function drawFlatArt(D, mat) {
+  if (!M.tinted) return;
+  const t = M.tinted, aw = M.aw, ah = aw * t.height / t.width;
+  mx.save(); mx.clip(D.shape, 'evenodd'); mx.globalCompositeOperation = mat.op || 'source-over'; mx.globalAlpha = .92;
+  mx.translate(M.ax, M.ay); mx.rotate(+$('#m-rot').value * Math.PI / 180); mx.drawImage(t, -aw / 2, -ah / 2, aw, ah);
+  mx.restore();
+}
+
+// ---- cilindro (copo / garrafa) ----
+function cylFill(x, cx, Rp, col, metal) {
+  const g = x.createLinearGradient(cx - Rp, 0, cx + Rp, 0);
+  const st = metal ? [[0, -.45], [.12, .1], [.25, .5], [.38, -.05], [.55, .35], [.72, -.12], [.88, .15], [1, -.5]] : [[0, -.6], [.14, -.25], [.3, .12], [.37, .3], [.46, .08], [.8, -.25], [1, -.62]];
+  st.forEach(([p, k]) => g.addColorStop(p, shade(col, k))); return g;
+}
+function drawCyl(g) {
+  const flat = $('#m-vmode').value === 'flat';
+  if (flat) return drawCylFlat(g);
+  const R = g.d1 / 2, H = g.d2, C = g.C, handle = !!g.p.handle, mat = g.mat, body = g.body;
+  const topMm = g.it.top === 'lid' ? (handle ? 0 : 14) : g.d1 * 1.05;
+  const wmm = g.d1 * (handle ? 1.95 : 1.25), hmm = topMm + H + R * TILT * 2 + 8;
+  const ppm = Math.min(720 / wmm, 520 / hmm); M.ppm = ppm;
+  const Rp = R * ppm, Hp = H * ppm, ry = Rp * TILT, cx = CW / 2;
+  const y0 = (CH - (topMm * ppm + Hp + 2 * ry)) / 2 + topMm * ppm + ry;
+  bgFill(false);
+  const phi = +$('#m-spin').value * Math.PI / 180;
+  // sombra no chão
+  mx.fillStyle = 'rgba(0,0,0,.16)'; mx.beginPath(); mx.ellipse(cx, y0 + Hp + ry * 1.2, Rp * 1.15, ry * 1.6, 0, 0, Math.PI * 2); mx.fill();
+  // alça (atrás)
+  const hPsi = Math.PI / 2 - phi, hs = Math.sin(hPsi), hc = Math.cos(hPsi);
+  const drawHandle = () => {
+    const hx = cx + Rp * hs, out = (Math.abs(hs) * 0.5 + 0.06) * g.d1 * ppm * Math.sign(hs || 1), yA = y0 + Hp * .2 + ry * hc, yB = y0 + Hp * .78 + ry * hc;
+    mx.save(); mx.lineCap = 'round'; mx.strokeStyle = shade(body, hc > 0 ? -.05 : -.35); mx.lineWidth = g.d1 * .13 * ppm;
+    mx.beginPath(); mx.moveTo(hx, yA); mx.bezierCurveTo(hx + out * 1.25, yA - Hp * .05, hx + out * 1.25, yB + Hp * .05, hx, yB); mx.stroke();
+    mx.strokeStyle = 'rgba(255,255,255,.25)'; mx.lineWidth = g.d1 * .03 * ppm; mx.stroke(); mx.restore();
+  };
+  if (handle && hc < 0) drawHandle();
+  // corpo
+  const bodyP = new Path2D();
+  bodyP.moveTo(cx - Rp, y0); bodyP.lineTo(cx - Rp, y0 + Hp); bodyP.ellipse(cx, y0 + Hp, Rp, ry, 0, Math.PI, 0, true); bodyP.lineTo(cx + Rp, y0); bodyP.ellipse(cx, y0, Rp, ry, 0, 0, Math.PI, false); bodyP.closePath();
+  mx.fillStyle = cylFill(mx, cx, Rp, body, mat.metal); mx.fill(bodyP);
+  if (mat.metal) { mx.save(); mx.clip(bodyP); mx.globalAlpha = .06; mx.fillStyle = '#fff'; for (let i = 0; i < 90; i++) mx.fillRect(cx - Rp, y0 + i / 90 * Hp, 2 * Rp, .7); mx.restore(); }
+  // arte envolvida
+  if (M.tinted) {
+    const P = placedArt(), lay = mk(CW, CH), lx = lay.getContext('2d'), N = +$('#m-copies').value;
+    for (let sx = Math.floor(cx - Rp); sx < cx + Rp; sx++) {
+      const xn = (sx + .5 - cx) / Rp; if (xn <= -1 || xn >= 1) continue;
+      const th = Math.asin(xn), cs = Math.cos(th), u = (th + phi) * R, mmPx = 1 / (ppm * cs), dy = ry * cs;
+      lx.globalAlpha = .92 * (.35 + .65 * Math.pow(cs, .6));
+      for (let k = 0; k < N; k++) {
+        const du = mod(u - (M.ax + k * C / N) + C / 2, C) - C / 2, lu = du + P.w / 2;
+        if (lu < 0 || lu >= P.w) continue;
+        const srcX = lu / P.w * P.c.width, sw = Math.max(.5, Math.min(mmPx / P.w * P.c.width, P.c.width - srcX));
+        lx.drawImage(P.c, srcX, 0, sw, P.c.height, sx, y0 + (M.ay - P.h / 2) * ppm + dy, 1, P.h * ppm);
+      }
+    }
+    mx.save(); mx.clip(bodyP); mx.globalCompositeOperation = mat.op || 'source-over'; mx.drawImage(lay, 0, 0); mx.restore();
+  }
+  // brilho por cima da gravação
+  mx.save(); mx.clip(bodyP); const hl = mx.createLinearGradient(cx - Rp, 0, cx + Rp, 0); hl.addColorStop(0, 'rgba(255,255,255,0)'); hl.addColorStop(.33, 'rgba(255,255,255,.16)'); hl.addColorStop(.4, 'rgba(255,255,255,0)'); mx.fillStyle = hl; mx.fillRect(cx - Rp, y0 - ry, 2 * Rp, Hp + 2 * ry); mx.restore();
+  // área gravável (linhas da altura)
+  if ($('#m-area').checked) {
+    mx.save(); mx.setLineDash([6, 4]); mx.strokeStyle = 'rgba(217,72,15,.85)'; mx.lineWidth = 1.4;
+    [g.area.y, g.area.y + g.area.h].forEach(v => { mx.beginPath(); mx.ellipse(cx, y0 + v * ppm, Rp, ry, 0, 0, Math.PI, false); mx.stroke(); });
+    mx.restore();
+  }
+  // topo
+  if (g.it.top === 'lid') {
+    if (handle) { mx.fillStyle = shade(body, -.35); mx.beginPath(); mx.ellipse(cx, y0, Rp, ry, 0, 0, Math.PI * 2); mx.fill(); mx.fillStyle = '#2b1a10'; mx.beginPath(); mx.ellipse(cx, y0 + ry * .1, Rp * .93, ry * .85, 0, 0, Math.PI * 2); mx.fill(); }
+    else {
+      const lh = 14 * ppm, lr = Rp * 1.03, lid = new Path2D();
+      lid.moveTo(cx - lr, y0); lid.lineTo(cx - lr * .98, y0 - lh); lid.ellipse(cx, y0 - lh, lr * .98, ry, 0, Math.PI, 0, false); lid.lineTo(cx + lr, y0); lid.ellipse(cx, y0, lr, ry, 0, 0, Math.PI, false); lid.closePath();
+      const lg = mx.createLinearGradient(cx - lr, 0, cx + lr, 0); lg.addColorStop(0, '#1b1b1b'); lg.addColorStop(.4, '#5a5a5a'); lg.addColorStop(1, '#151515'); mx.fillStyle = lg; mx.fill(lid);
+      mx.fillStyle = '#3a3a3a'; mx.beginPath(); mx.ellipse(cx, y0 - lh, lr * .98, ry, 0, 0, Math.PI * 2); mx.fill();
+      mx.fillStyle = '#111'; mx.beginPath(); mx.ellipse(cx + lr * .35, y0 - lh, lr * .2, ry * .3, 0, 0, Math.PI * 2); mx.fill();
+    }
+  } else {
+    const nr = Rp * .5, sh = g.d1 * .45 * ppm, nh = g.d1 * .18 * ppm, ch = g.d1 * .42 * ppm, top = new Path2D();
+    top.moveTo(cx - Rp, y0); top.bezierCurveTo(cx - Rp, y0 - sh * .6, cx - nr, y0 - sh * .55, cx - nr, y0 - sh); top.lineTo(cx - nr, y0 - sh - nh); top.lineTo(cx + nr, y0 - sh - nh); top.lineTo(cx + nr, y0 - sh);
+    top.bezierCurveTo(cx + nr, y0 - sh * .55, cx + Rp, y0 - sh * .6, cx + Rp, y0); top.ellipse(cx, y0, Rp, ry, 0, 0, Math.PI, false); top.closePath();
+    mx.fillStyle = cylFill(mx, cx, Rp, body, mat.metal); mx.fill(top);
+    const cap = new Path2D(); rr(cap, cx - nr * 1.08, y0 - sh - nh - ch, nr * 2.16, ch, nr * .3);
+    const cg = mx.createLinearGradient(cx - nr, 0, cx + nr, 0); cg.addColorStop(0, '#151515'); cg.addColorStop(.4, '#555'); cg.addColorStop(1, '#111'); mx.fillStyle = cg; mx.fill(cap);
+  }
+  if (handle && hc >= 0) drawHandle();
+  dimLabel(`Ø ${f1(g.d1)} mm · circunferência ${f1(C)} mm`, cx, Math.min(CH - 14, y0 + Hp + ry + 24));
+  dimLabel(`${f1(H)} mm`, Math.max(60, cx - Rp - 14), y0 + Hp / 2, 'right');
+}
+function drawCylFlat(g) {
+  const C = g.C, H = g.d2, ppm = Math.min(740 / C, 470 / H); M.ppm = ppm;
+  const ox = (CW - C * ppm) / 2, oy = (CH - H * ppm) / 2;
+  bgFill(false);
+  mx.save(); mx.setTransform(ppm, 0, 0, ppm, ox, oy);
+  const rect = new Path2D(); rect.rect(0, 0, C, H);
+  if (g.mat.metal) fillMaterial(mx, rect, g.mat, g.body, 0, 0, C, H, ppm); else { mx.fillStyle = g.body; mx.fill(rect); }
+  if (M.tinted) {
+    const P = placedArt(), N = +$('#m-copies').value;
+    mx.save(); mx.clip(rect); mx.globalCompositeOperation = g.mat.op || 'source-over'; mx.globalAlpha = .92;
+    for (let k = 0; k < N; k++) for (const sh of [-C, 0, C]) { const cxu = M.ax + k * C / N + C / 2 + sh; mx.drawImage(P.c, cxu - P.w / 2, M.ay - P.h / 2, P.w, P.h); }
+    mx.restore();
+  }
+  mx.lineWidth = 1 / ppm; mx.strokeStyle = 'rgba(128,128,128,.35)';
+  for (let u = 10; u < C; u += 10) { mx.beginPath(); mx.moveTo(u, 0); mx.lineTo(u, H); mx.stroke(); }
+  mx.strokeStyle = 'rgba(217,72,15,.9)'; mx.setLineDash([5 / ppm, 4 / ppm]); mx.beginPath(); mx.moveTo(C / 2, 0); mx.lineTo(C / 2, H); mx.stroke();
+  if ($('#m-area').checked) { [g.area.y, g.area.y + g.area.h].forEach(v => { mx.beginPath(); mx.moveTo(0, v); mx.lineTo(C, v); mx.stroke(); }); }
+  mx.setLineDash([]); mx.strokeStyle = 'rgba(0,0,0,.5)'; mx.strokeRect(0, 0, C, H);
+  mx.restore();
+  dimLabel(`Circunferência ${f1(C)} mm (Ø ${f1(g.d1)} × π)`, CW / 2, oy + H * ppm + 22);
+  dimLabel(`${f1(H)} mm`, ox - 10, oy + H * ppm / 2, 'right');
+  dimLabel('frente', CW / 2, oy - 16); dimLabel('emenda', ox + 34, oy - 16); dimLabel('emenda', ox + C * ppm - 34, oy - 16);
+}
+function drawMockup() {
+  const g = G();
+  mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalAlpha = 1; mx.globalCompositeOperation = 'source-over';
+  if (g.kind === 'cyl') drawCyl(g); else drawFlat(g);
+  if (!M.tinted) { mx.setTransform(1, 0, 0, 1, 0, 0); dimLabel(state.src ? 'Gere um vetor ou fotogravação para aplicar aqui' : 'Envie uma imagem para aplicar no produto', CW / 2, 24); }
+  updateSizeInfo(g);
+}
+function updateSizeInfo(g) {
+  const A = areaOf(g), r = artRatio(), rot = +$('#m-rot').value * Math.PI / 180;
+  const w = M.aw, h = M.aw * r, bw = Math.abs(w * Math.cos(rot)) + Math.abs(h * Math.sin(rot)), bh = Math.abs(w * Math.sin(rot)) + Math.abs(h * Math.cos(rot));
+  let html = `<b>Arte: ${f1(w)} × ${f1(h)} mm</b><br>Área gravável: ${f1(A.w)} × ${f1(A.h)} mm`;
+  if (g.kind === 'cyl') html += `<br>Circunferência: ${f1(g.C)} mm · a arte cobre ${Math.round(bw * (+$('#m-copies').value) / g.C * 360)}° da volta`;
+  const warn = [];
+  if (g.kind === 'cyl') {
+    if (M.ay - bh / 2 < A.y - .1 || M.ay + bh / 2 > A.y + A.h + .1) warn.push('A arte passa da altura gravável.');
+    if (bw * (+$('#m-copies').value) > g.C + .5) warn.push('As cópias se sobrepõem na volta.');
+  } else if (M.ax - bw / 2 < A.x - .1 || M.ax + bw / 2 > A.x + A.w + .1 || M.ay - bh / 2 < A.y - .1 || M.ay + bh / 2 > A.y + A.h + .1) warn.push('A arte passa da área gravável.');
+  if (warn.length) html += `<div class="warnline">${warn.join(' ')}</div>`;
+  $('#m-size').innerHTML = M.tinted ? html : `Área gravável: ${f1(A.w)} × ${f1(A.h)} mm`;
+  $('#m-hint').textContent = g.kind === 'cyl' ? ($('#m-vmode').value === 'flat' ? 'Vista planificada: a largura é a volta completa do item. A linha laranja central é a frente.' : 'Use "Girar item" ou "Animar 360°" para ver a arte dando a volta.') : '';
+}
+async function exportTemplate() {
+  if (!M.mask) return toast('Não há arte para exportar.');
+  const g = G(), S = 10, rot = +$('#m-rot').value * Math.PI / 180, aw = M.aw, ah = aw * artRatio();
+  let c, x;
+  const put = (cx, cy) => { x.save(); x.translate(cx * S, cy * S); x.rotate(rot); x.drawImage(M.mask, -aw / 2 * S, -ah / 2 * S, aw * S, ah * S); x.restore(); };
+  if (g.kind === 'cyl') {
+    c = mk(g.C * S, g.d2 * S); x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    const N = +$('#m-copies').value; for (let k = 0; k < N; k++) for (const sh of [-g.C, 0, g.C]) put(M.ax + k * g.C / N + g.C / 2 + sh, M.ay);
+  } else {
+    const D = flatDef(g); c = mk(D.W * S, D.H * S); x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); put(M.ax, M.ay);
+  }
+  download(await pngWithDpi(c, 254), `gabarito-${g.key}-${Math.round(c.width / S)}x${Math.round(c.height / S)}mm.png`);
+  toast(g.kind === 'cyl' ? 'Gabarito em escala real (254 DPI). No LightBurn, a largura já é a circunferência do item — ideal para o rotativo.' : 'Gabarito em escala real (254 DPI), do tamanho do item.');
+}
+
+// ---- eventos do mockup ----
+$('#m-item').addEventListener('change', () => {
+  M.spinning = false; $('#m-anim').textContent = 'Animar 360°';
+  if ($('#m-item').value === 'foto' && !M.photo) $('#m-photo').click();
+  fillPresets(); drawMockup();
+});
+$('#m-item').addEventListener('click', () => { if ($('#m-item').value === 'foto' && !M.photo) $('#m-photo').click(); });
+$('#m-preset').addEventListener('change', () => { applyPreset(); drawMockup(); });
+['m-d1', 'm-d2', 'm-mt', 'm-mb'].forEach(id => $('#' + id).addEventListener('input', debounce(() => { setArtW(M.aw); drawMockup(); }, 120)));
+$('#m-mat').addEventListener('change', () => { applyMat(); drawMockup(); });
+$('#m-body').addEventListener('input', drawMockup);
+$('#m-vmode').addEventListener('change', drawMockup);
+$('#m-copies').addEventListener('change', drawMockup);
+$('#m-area').addEventListener('change', drawMockup);
+$('#m-photo').onchange = async e => { const f = e.target.files[0]; if (!f) return; M.photo = toCanvas(await loadImg(URL.createObjectURL(f)), 1600); applyPreset(); drawMockup(); };
+$('#m-src').addEventListener('change', () => buildArt().then(drawMockup));
+$('#m-w').addEventListener('input', () => { setArtW(+$('#m-w').value || M.aw); $('#m-w').value = +$('#m-w').value || M.aw; drawMockup(); });
+$('#m-wr').addEventListener('input', () => { setArtW(+$('#m-wr').value); drawMockup(); });
+bindVal('m-spin', drawMockup); bindVal('m-rot', drawMockup);
+$('#m-tint').addEventListener('input', () => { recolor(); drawMockup(); });
+$('#m-inv').addEventListener('change', () => { buildMask(); drawMockup(); });
+$('#m-center').onclick = () => { centerArt(); drawMockup(); };
+$('#m-fit').onclick = () => { fitArt(); drawMockup(); };
+$('#m-wrap').onclick = () => { const g = G(); $('#m-copies').value = '1'; $('#m-rot').value = 0; $('#m-rot-v').textContent = '0'; setArtW(g.C); centerArt(); drawMockup(); if (M.aw * artRatio() > g.area.h) toast('A arte envolve a volta toda, mas ficou mais alta que a área gravável. Use uma arte mais horizontal (faixa) — o Assistente IA cria uma.'); };
+$('#m-anim').onclick = () => {
+  M.spinning = !M.spinning; $('#m-anim').textContent = M.spinning ? 'Parar' : 'Animar 360°';
+  if (M.spinning) { $('#m-vmode').value = '3d'; (function loop() { if (!M.spinning) return; const s = $('#m-spin'); let v = +s.value + 2; if (v > 180) v -= 360; s.value = v; $('#m-spin-v').textContent = v; drawMockup(); requestAnimationFrame(loop); })(); }
+};
+$('#m-png').onclick = async () => download(await canvasBlob(mc), 'mockup.png');
+$('#m-tpl').onclick = exportTemplate;
+$('#m-use').onclick = () => { $('#v-mm').value = M.aw; $('#f-mm').value = M.aw; if (state.trace) state.svg = buildSVG(); state.photo = null; toast(`Largura ${f1(M.aw)} mm aplicada na Vetorização e na Fotogravação.`); };
+$('#m-ai').onclick = () => {
+  if (!M.tinted) return toast('Gere uma arte primeiro.');
+  const st = $('#m-ai-st');
+  withBusy($('#m-ai'), st, async () => {
+    const g = G(), A = areaOf(g), cyl = g.kind === 'cyl';
+    const t = await aiAsk({
+      system: 'Você é designer de produtos personalizados com gravação a laser. Define o tamanho e a posição da arte para ficar bonita, legível e dentro da área gravável.',
+      prompt: `Item: ${g.p.n} (${$('#m-item').selectedOptions[0].text}). Material: ${g.mat.n}.\n` +
+        (cyl ? `Cilindro Ø ${g.d1} mm, altura do corpo ${g.d2} mm, circunferência ${g.C.toFixed(1)} mm. Área gravável na altura: de ${A.y} mm a ${(A.y + A.h).toFixed(1)} mm a partir do topo do corpo.${g.p.handle ? ' Tem alça na lateral (a 90° da frente).' : ''}\nCoordenadas: x = deslocamento em mm ao redor do item a partir da frente (0 = frente), y = centro da arte em mm a partir do topo do corpo.`
+          : `Medidas do item: ${f1(g.d1)} × ${f1(g.d2)} mm. Área gravável: x ${f1(A.x)}–${f1(A.x + A.w)} mm, y ${f1(A.y)}–${f1(A.y + A.h)} mm (origem no canto superior esquerdo).\nCoordenadas: x,y = centro da arte em mm.`) +
+        `\nProporção da arte (altura/largura): ${artRatio().toFixed(3)}. Rotação atual ${$('#m-rot').value}°.\n${aiVision() ? 'A imagem anexada é o mockup atual.' : ''}\nFormato: {"largura_mm":60,"x_mm":0,"y_mm":80,"copias":1,"motivo":"uma frase curta"}${cyl ? ' (copias: 1, 2, 3, 4 ou 6 ao redor; use largura igual à circunferência para arte 360° contínua)' : ''}`,
+      image: mc, json: true, maxTokens: 500
+    });
+    const j = parseJSON(t);
+    if (cyl && j.copias) { const c = [1, 2, 3, 4, 6].reduce((a, b) => Math.abs(b - j.copias) < Math.abs(a - j.copias) ? b : a); $('#m-copies').value = String(c); }
+    if (j.largura_mm) setArtW(+j.largura_mm);
+    if (j.x_mm != null) M.ax = +j.x_mm; if (j.y_mm != null) M.ay = +j.y_mm;
+    drawMockup(); st.textContent = 'IA: ' + (j.motivo || 'sugestão aplicada.');
+  });
+};
+let drag = null;
+function cpos(e) { const r = mc.getBoundingClientRect(); return [(e.clientX - r.left) * CW / r.width, (e.clientY - r.top) * CH / r.height]; }
+mc.addEventListener('pointerdown', e => { const [x, y] = cpos(e); drag = [x, y, M.ax, M.ay]; mc.setPointerCapture(e.pointerId); mc.style.cursor = 'grabbing'; });
+mc.addEventListener('pointermove', e => {
+  if (!drag) return; const [x, y] = cpos(e);
+  M.ax = drag[2] + (x - drag[0]) / M.ppm; M.ay = drag[3] + (y - drag[1]) / M.ppm;
+  if (isCyl()) { const C = G().C; M.ax = mod(M.ax + C / 2, C) - C / 2; }
+  drawMockup();
+});
+mc.addEventListener('pointerup', () => { drag = null; mc.style.cursor = 'grab'; });
+mc.addEventListener('wheel', e => { e.preventDefault(); setArtW(M.aw * (1 - e.deltaY * 0.0012)); drawMockup(); }, { passive: false });
+
+/* ================= ASSISTENTE IA ================= */
+function sanitizeSVG(txt) {
+  const m = String(txt).match(/<svg[\s\S]*<\/svg>/i); if (!m) throw new Error('A IA não devolveu um SVG. Tente reformular ou usar um modelo maior.');
+  const doc = new DOMParser().parseFromString(m[0], 'image/svg+xml'), svg = doc.documentElement;
+  if (svg.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('O SVG veio com erro. Tente gerar de novo.');
+  doc.querySelectorAll('script,foreignObject,iframe,image,use[href^="http"]').forEach(n => n.remove());
+  doc.querySelectorAll('*').forEach(n => [...n.attributes].forEach(a => { if (/^on/i.test(a.name) || (/href$/i.test(a.name) && !/^#/.test(a.value))) n.removeAttribute(a.name); }));
+  if (!svg.getAttribute('viewBox')) { const w = parseFloat(svg.getAttribute('width')) || 500, h = parseFloat(svg.getAttribute('height')) || 500; svg.setAttribute('viewBox', `0 0 ${w} ${h}`); }
+  svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  return new XMLSerializer().serializeToString(svg);
+}
+async function svgStringToCanvas(svg, size = 1400) {
+  const vb = (svg.match(/viewBox="([^"]+)"/) || [])[1]; const [, , vw, vh] = vb ? vb.split(/[\s,]+/).map(Number) : [0, 0, 1, 1];
+  const k = size / Math.max(vw, vh), W = Math.round(vw * k), H = Math.round(vh * k);
+  const s = svg.replace(/<svg([^>]*?)\s(width|height)="[^"]*"/g, '<svg$1').replace(/<svg([^>]*?)\s(width|height)="[^"]*"/g, '<svg$1').replace('<svg', `<svg width="${W}" height="${H}"`);
+  const img = await loadImg(URL.createObjectURL(new Blob([s], { type: 'image/svg+xml' })));
+  const pad = Math.round(size * .04), c = mk(W + pad * 2, H + pad * 2), x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, pad, pad, W, H); return c;
+}
+function renderAnswer(text) {
+  let h = esc(text).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/^#{1,4}\s*(.+)$/gm, '<h4>$1</h4>').replace(/^\s*[-*]\s+(.+)$/gm, '• $1').replace(/\n/g, '<br>');
+  $('#a-view').innerHTML = `<div class="answer">${h}</div>`;
+}
+$('#a-gen').onclick = () => {
+  const st = $('#a-st'), style = $('#a-style').value, wide = /360/.test(style);
+  withBusy($('#a-gen'), st, async () => {
+    const t = await aiAsk({
+      system: 'Você é ilustrador especializado em artes para gravação a laser. Cria SVGs limpos, em uma única cor (preto #000 sobre fundo transparente), com formas fechadas, sem degradês, sem texto como <text> (converta letras em formas desenhadas com <path>), sem imagens embutidas e sem traços finos demais (mínimo equivalente a 0,3 mm se impresso com 60 mm de largura).',
+      prompt: `Crie a arte: ${$('#a-prompt').value}\nEstilo: ${style}.\n${wide ? 'Formato faixa horizontal contínua, viewBox com proporção 4:1, que emende nas laterais para envolver um copo em 360°.' : 'viewBox quadrado ou próximo disso, centralizado, com margem.'}\nResponda apenas com o código <svg>…</svg>, sem explicações.`,
+      maxTokens: 6000
+    });
+    const svg = sanitizeSVG(t); state.aiSvg = svg;
+    const c = await svgStringToCanvas(svg);
+    $('#a-view').innerHTML = ''; c.className = 'out'; c.style.maxWidth = '100%'; c.style.maxHeight = (window.innerHeight - 170) + 'px'; $('#a-view').appendChild(c);
+    state.aiCanvas = c; $('#a-art-btns').hidden = false; st.textContent = 'Arte criada. Vetorize para gerar o arquivo de gravação.';
+  });
+};
+$('#a-to-vet').onclick = () => { if (!state.aiCanvas) return; setSource(state.aiCanvas); $('#v-mode').value = 'pb'; $('#v-inv').checked = false; setVal('v-lim', 128); setVal('v-noise', 4); showTool('vetor'); };
+$('#a-to-mock').onclick = () => { if (!state.aiCanvas) return; setSource(state.aiCanvas); $('#m-src').value = 'imagem'; showTool('mockup'); if (/360/.test($('#a-style').value) && isCyl()) setTimeout(() => $('#m-wrap').click(), 60); };
+$('#a-svg').onclick = () => { if (state.aiSvg) download(new Blob([state.aiSvg], { type: 'image/svg+xml' }), 'arte-ia.svg'); };
+$('#a-ask').onclick = () => {
+  const st = $('#a-st');
+  withBusy($('#a-ask'), st, async () => {
+    const t = await aiAsk({
+      system: 'Você é técnico experiente em gravação e corte a laser (diodo, CO2, fibra e UV), LightBurn e LaserGRBL. Dá respostas práticas e diretas, com faixas de parâmetros iniciais, sempre sugerindo uma grade de teste no material antes do trabalho final, e alertas de segurança quando relevantes (ex.: PVC solta cloro — nunca gravar).',
+      prompt: `Laser: ${$('#a-laser').value} ${$('#a-pot').value} W.\nMaterial: ${$('#a-mat').value}.\nPergunta: ${$('#a-q').value}`,
+      maxTokens: 1500
+    });
+    renderAnswer(t); st.textContent = '';
+  });
+};
+$('#a-analyze').onclick = () => {
+  if (!state.src) return toast('Envie uma imagem primeiro.');
+  const st = $('#a-st');
+  withBusy($('#a-analyze'), st, async () => {
+    const t = await aiAsk({
+      system: 'Você é especialista em preparar imagens para gravação a laser. Diga qual caminho usar nesta ferramenta: Vetorização (logos, desenhos, textos), Fotogravação com qual algoritmo (fotos), Remover fundo antes, e cuidados (contraste, detalhes finos demais, tamanho mínimo legível em mm).',
+      prompt: `Estatísticas: ${imgStats(state.src)}.\nO cliente quer gravar em: ${$('#a-mat').value}.\nDê um diagnóstico curto e os passos recomendados.`,
+      image: state.src, maxTokens: 1000
+    });
+    renderAnswer(t); st.textContent = '';
+  });
+};
+
+/* ================= PREFERÊNCIAS ================= */
+const PREF_KEY = 'forja-prefs-v1';
+let PREFS = { theme: 'auto', tool: 'vetor', vmm: 100, fmm: 80, dpi: 318, alg: 'jarvis', fmat: 'Madeira / MDF', item: 'copo', laser: 'Diodo', pot: 10, demo: true };
+try { const s = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (s) PREFS = Object.assign(PREFS, s); } catch (e) { }
+function applyTheme() { if (PREFS.theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = PREFS.theme; }
+function fillPrefs() {
+  $('#pr-alg').innerHTML = $('#f-alg').innerHTML; $('#pr-fmat').innerHTML = $('#f-mat').innerHTML; $('#pr-item').innerHTML = [...$('#m-item').options].filter(o => o.value !== 'foto').map(o => o.outerHTML).join('');
+  $('#pr-theme').value = PREFS.theme; $('#pr-tool').value = PREFS.tool; $('#pr-vmm').value = PREFS.vmm; $('#pr-fmm').value = PREFS.fmm; $('#pr-dpi').value = PREFS.dpi;
+  $('#pr-alg').value = PREFS.alg; $('#pr-fmat').value = PREFS.fmat; $('#pr-item').value = PREFS.item; $('#pr-laser').value = PREFS.laser; $('#pr-pot').value = PREFS.pot; $('#pr-demo').checked = PREFS.demo;
+}
+function applyPrefsToTools() {
+  $('#v-mm').value = PREFS.vmm; $('#f-mm').value = PREFS.fmm; $('#f-dpi').value = PREFS.dpi; $('#f-alg').value = PREFS.alg; $('#f-mat').value = PREFS.fmat;
+  $('#a-laser').value = PREFS.laser; $('#a-pot').value = PREFS.pot;
+  if ($('#m-item').value !== PREFS.item) { $('#m-item').value = PREFS.item; fillPresets(); }
+}
+$('#pr-theme').onchange = () => { PREFS.theme = $('#pr-theme').value; applyTheme(); };
+$('#pr-save').onclick = () => {
+  Object.assign(PREFS, { theme: $('#pr-theme').value, tool: $('#pr-tool').value, vmm: +$('#pr-vmm').value || 100, fmm: +$('#pr-fmm').value || 80, dpi: +$('#pr-dpi').value || 318, alg: $('#pr-alg').value, fmat: $('#pr-fmat').value, item: $('#pr-item').value, laser: $('#pr-laser').value, pot: +$('#pr-pot').value || 10, demo: $('#pr-demo').checked });
+  try { localStorage.setItem(PREF_KEY, JSON.stringify(PREFS)); } catch (e) { }
+  applyTheme(); applyPrefsToTools(); toast('Preferências salvas.');
+};
+
+/* ================= PROJETOS (IndexedDB) ================= */
+const DB = {
+  open() { return this._p || (this._p = new Promise((res, rej) => { let r; try { r = indexedDB.open('forja-laser', 1); } catch (e) { return rej(e); } r.onupgradeneeded = () => r.result.createObjectStore('projetos', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async tx(mode, fn) { const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('projetos', mode), q = fn(t.objectStore('projetos')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); },
+  all() { return this.tx('readonly', s => s.getAll()); }, put(o) { return this.tx('readwrite', s => s.put(o)); }, del(id) { return this.tx('readwrite', s => s.delete(id)); }, clear() { return this.tx('readwrite', s => s.clear()); }
+};
+function snapshot() {
+  const v = {};
+  $$('.controls input[id], .controls select[id], .controls textarea[id]').forEach(el => {
+    if (el.type === 'file' || el.closest('[data-tool=config],[data-tool=projetos]')) return;
+    v[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+  });
+  return v;
+}
+function thumbOf(c) { const t = toCanvas(c, 320), w = mk(t.width, t.height), x = w.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); x.drawImage(t, 0, 0); return w.toDataURL('image/jpeg', .8); }
+$('#p-save').onclick = async () => {
+  const st = $('#p-st');
+  if (!state.src) return st.textContent = 'Envie uma imagem antes de salvar.';
+  try {
+    if (state.tool !== 'mockup') await buildArt();
+    const name = $('#p-name').value.trim() || `Projeto ${new Date().toLocaleString('pt-BR')}`;
+    if (M.tinted) drawMockup();
+    const proj = { id: Date.now().toString(36), name, date: Date.now(), tool: state.lastWork || 'mockup', values: snapshot(), M: { ax: M.ax, ay: M.ay, aw: M.aw },
+      src: await canvasBlob(state.src), mphoto: M.photo ? await canvasBlob(M.photo) : null, thumb: M.tinted ? mc.toDataURL('image/jpeg', .7) : thumbOf(state.src) };
+    await DB.put(proj); $('#p-name').value = ''; st.textContent = 'Projeto salvo.'; renderProjects();
+  } catch (e) { console.error(e); st.textContent = 'Não foi possível salvar neste navegador (armazenamento bloqueado ou cheio).'; }
+};
+async function renderProjects() {
+  const grid = $('#p-grid'); let list = [];
+  try { list = (await DB.all()).sort((a, b) => b.date - a.date); } catch (e) { grid.innerHTML = '<div class="empty">Este navegador não permite salvar projetos.</div>'; return; }
+  $('#p-count').textContent = list.length ? `${list.length} projeto(s) salvo(s).` : '';
+  if (!list.length) { grid.innerHTML = '<div class="empty">Nenhum projeto salvo ainda.</div>'; return; }
+  grid.innerHTML = '';
+  for (const p of list) {
+    const card = document.createElement('div'); card.className = 'fcard pcard';
+    card.innerHTML = `<img alt=""><b></b><small>${new Date(p.date).toLocaleString('pt-BR')}</small><div class="btns"><button data-a="open" class="primary">Abrir</button><button data-a="del">Excluir</button></div>`;
+    card.querySelector('img').src = p.thumb; card.querySelector('b').textContent = p.name;
+    card.querySelector('[data-a=open]').onclick = () => openProject(p);
+    const del = card.querySelector('[data-a=del]');
+    del.onclick = async () => { if (!del.dataset.ok) { del.dataset.ok = 1; del.textContent = 'Confirmar exclusão'; setTimeout(() => { delete del.dataset.ok; del.textContent = 'Excluir'; }, 3000); return; } await DB.del(p.id); renderProjects(); };
+    grid.appendChild(card);
+  }
+}
+async function openProject(p) {
+  const v = p.values || {};
+  if (v['m-item']) { $('#m-item').value = v['m-item']; fillPresets(); }
+  if (v['m-preset'] != null) { $('#m-preset').value = v['m-preset']; applyPreset(); }
+  for (const [id, val] of Object.entries(v)) {
+    if (id === 'm-item' || id === 'm-preset') continue;
+    const el = document.getElementById(id); if (!el) continue;
+    if (el.type === 'checkbox') el.checked = !!val; else el.value = val;
+    const lab = document.getElementById(id + '-v'); if (lab) lab.textContent = el.value;
+  }
+  M.photo = p.mphoto ? toCanvas(await loadImg(URL.createObjectURL(p.mphoto)), 1600) : null;
+  const c = toCanvas(await loadImg(URL.createObjectURL(p.src)), 2400);
+  state.src = c; state.trace = null; state.svg = ''; state.photo = null; state.bgResult = null;
+  $('#thumb').src = c.toDataURL('image/png'); document.body.classList.add('has-img');
+  M.ax = p.M.ax; M.ay = p.M.ay; setArtW(p.M.aw);
+  const t = ['vetor', 'foto', 'fundo', 'fontes', 'mockup', 'ia'].includes(p.tool) ? p.tool : 'mockup';
+  showTool(t); toast('Projeto aberto: ' + p.name);
+}
+
+/* ================= DADOS ================= */
+$('#d-export').onclick = () => {
+  const ai = JSON.parse(JSON.stringify(AI)); if (!$('#d-keys').checked) ai.keys = {};
+  download(new Blob([JSON.stringify({ app: 'forja-laser-studio', versao: APP_VER, ai, prefs: PREFS }, null, 2)], { type: 'application/json' }), 'forja-configuracoes.json');
+};
+$('#d-import').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; const st = $('#d-st');
+  try {
+    const j = JSON.parse(await f.text()); if (j.app !== 'forja-laser-studio') throw 0;
+    if (j.ai) { const keys = Object.assign({}, AI.keys, j.ai.keys || {}); AI = Object.assign(AI, j.ai, { keys }); if (!IN_ARTIFACT && AI.mode === 'claude') AI.mode = 'api'; saveAI(); }
+    if (j.prefs) { PREFS = Object.assign(PREFS, j.prefs); try { localStorage.setItem(PREF_KEY, JSON.stringify(PREFS)); } catch (er) { } applyTheme(); applyPrefsToTools(); }
+    st.textContent = 'Configurações importadas.';
+  } catch (er) { st.textContent = 'Arquivo inválido.'; }
+  e.target.value = '';
+};
+function twoStep(btn, label, fn) { btn.onclick = async () => { if (!btn.dataset.ok) { btn.dataset.ok = 1; const o = btn.textContent; btn.textContent = 'Clique de novo para confirmar'; setTimeout(() => { delete btn.dataset.ok; btn.textContent = o; }, 3000); return; } delete btn.dataset.ok; btn.textContent = label; await fn(); }; }
+twoStep($('#d-clearkeys'), 'Apagar chaves de API', async () => { AI.keys = {}; saveAI(); $('#d-st').textContent = 'Chaves apagadas.'; });
+twoStep($('#d-clearproj'), 'Apagar todos os projetos', async () => { try { await DB.clear(); } catch (e) { } $('#d-st').textContent = 'Projetos apagados.'; });
+twoStep($('#d-clearall'), 'Apagar tudo', async () => {
+  try { localStorage.removeItem(AI_KEY); localStorage.removeItem(PREF_KEY); } catch (e) { } try { await DB.clear(); } catch (e) { }
+  $('#d-st').textContent = 'Tudo apagado. Recarregue a página para voltar ao padrão.';
+});
+$('#app-ver').textContent = APP_VER;
+
+/* ================= APLICATIVO (site publicado) ================= */
+if (!IN_ARTIFACT && /^https?:$/.test(location.protocol)) {
+  const head = document.head;
+  [['manifest', 'manifest.webmanifest'], ['icon', 'icon.svg'], ['apple-touch-icon', 'icon-192.png']].forEach(([rel, href]) => { const l = document.createElement('link'); l.rel = rel; l.href = href; head.appendChild(l); });
+  const m = document.createElement('meta'); m.name = 'theme-color'; m.content = '#d9480f'; head.appendChild(m);
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => { });
+}
+
+/* início */
+if (IN_ARTIFACT) { $('#b-ai').hidden = true; $('#b-status').textContent = 'Remoção com IA disponível na versão local. Aqui use a remoção por cor.'; }
+applyTheme();
+['vetor', 'foto', 'fundo', 'fontes', 'mockup', 'ia'].forEach(t => $(`nav button[data-tool=${t}]`).addEventListener('click', () => state.lastWork = t));
+if (PREFS.demo) (function demo() {
+  const c = mk(640, 420), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, 640, 420); x.fillStyle = '#000';
+  x.beginPath(); x.arc(150, 190, 110, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(150, 190, 70, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#000'; x.font = 'bold 64px Georgia, serif'; x.fillText('Ateliê', 290, 175); x.font = 'italic 34px Georgia, serif'; x.fillText('gravação a laser', 292, 225);
+  x.fillRect(290, 250, 300, 6); x.font = '22px Georgia, serif'; x.fillText('EXEMPLO · troque pela sua imagem', 60, 380);
+  state.src = c; $('#thumb').src = c.toDataURL('image/png'); document.body.classList.add('has-img');
+})();
+$('#m-item').value = ITEMS[PREFS.item] ? PREFS.item : 'copo';
+fillPresets(); applyPrefsToTools();
+document.fonts.ready.then(() => { if (state.tool === 'fontes') renderFonts(); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (h && h !== state.tool && document.querySelector(`nav button[data-tool="${h}"]`)) showTool(h); });
+{ const h = location.hash.slice(1), ok = ['vetor', 'foto', 'fundo', 'fontes', 'mockup', 'ia', 'projetos', 'config']; showTool(ok.includes(h) ? h : PREFS.tool); }
+</script>
+</body></html>
