@@ -48,7 +48,7 @@ p.hint{margin:0;color:var(--muted);font-size:12.5px}
 label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--muted)}
 label.row{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
 label b{color:var(--ink);font-weight:600}
-input[type=range]{width:100%;accent-color:var(--accent)}
+input[type=range]{width:100%;margin:2px 0;accent-color:var(--accent)}
 select,input[type=number],input[type=text],input[type=password],textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
 textarea{resize:vertical;min-height:70px}
 input[type=color]{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}
@@ -591,6 +591,7 @@ async function httpJSON(url, opts) {
 async function aiAsk({ system, prompt, image, maxTokens = 1800, json = false }) {
   const sys = system + (json ? '\nResponda SOMENTE com um objeto JSON válido, sem markdown e sem texto fora do JSON.' : '\nResponda em português do Brasil.');
   const img = image && aiVision() ? await imgPayload(image) : null;
+  maxTokens = Math.max(maxTokens, 4096); // modelos que raciocinam gastam parte do limite antes de responder
   if (AI.mode === 'claude') {
     const s = await sampleReady;
     if (!s) throw new Error(IN_ARTIFACT ? 'O Claude integrado não está disponível nesta visualização.' : 'O Claude integrado só funciona dentro do claude.ai. Configure uma API externa ou IA local no Motor de IA.');
@@ -616,8 +617,8 @@ async function aiAsk({ system, prompt, image, maxTokens = 1800, json = false }) 
     }
     if (P.type === 'gemini') {
       const parts = [{ text: prompt }]; if (img) parts.push({ inline_data: { mime_type: img.mime, data: img.b64 } });
-      const j = await httpJSON(`${base}/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: maxTokens } }) });
-      return (j.candidates && j.candidates[0] && j.candidates[0].content.parts || []).map(p => p.text || '').join('');
+      const j = await httpJSON(`${base}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key }, body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts }], generationConfig: { maxOutputTokens: maxTokens } }) });
+      return (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts || []).map(p => p.text || '').join('');
     }
     return openaiChat(base, key, model, sys, prompt, img, maxTokens);
   }
@@ -625,7 +626,7 @@ async function aiAsk({ system, prompt, image, maxTokens = 1800, json = false }) 
   if (L.type === 'ollama') {
     if (!model) throw new Error('Informe o modelo do Ollama.');
     const user = { role: 'user', content: prompt }; if (img) user.images = [img.b64];
-    const j = await httpJSON(url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, stream: false, messages: [{ role: 'system', content: sys }, user], options: { num_predict: maxTokens } }) });
+    const j = await httpJSON(url + '/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, stream: false, think: false, messages: [{ role: 'system', content: sys }, user], options: { num_predict: maxTokens } }) });
     return j.message.content;
   }
   return openaiChat(url, '', model || 'local-model', sys, prompt, img, maxTokens);
@@ -633,10 +634,10 @@ async function aiAsk({ system, prompt, image, maxTokens = 1800, json = false }) 
 async function openaiChat(base, key, model, sys, prompt, img, maxTokens) {
   const content = img ? [{ type: 'text', text: prompt }, { type: 'image_url', image_url: { url: img.dataURL } }] : prompt;
   const headers = { 'content-type': 'application/json' }; if (key) headers.authorization = 'Bearer ' + key;
-  const j = await httpJSON(base + '/chat/completions', { method: 'POST', headers, body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: 'system', content: sys }, { role: 'user', content }] }) });
+  const j = await httpJSON(base + '/chat/completions', { method: 'POST', headers, body: JSON.stringify({ model, [/api\.openai\.com/.test(base) ? 'max_completion_tokens' : 'max_tokens']: maxTokens, messages: [{ role: 'system', content: sys }, { role: 'user', content }] }) });
   return j.choices[0].message.content || '';
 }
-function parseJSON(t) { const m = String(t).match(/\{[\s\S]*\}/); if (!m) throw new Error('A IA não devolveu dados no formato esperado. Tente de novo ou use um modelo maior.'); return JSON.parse(m[0]); }
+function parseJSON(t) { if (!String(t).trim()) throw new Error('A IA respondeu vazio (o modelo pode ter gasto o limite raciocinando). Tente de novo ou troque de modelo.'); const m = String(t).match(/\{[\s\S]*\}/); if (!m) throw new Error('A IA não devolveu dados no formato esperado. Tente de novo ou use um modelo maior.'); return JSON.parse(m[0]); }
 function imgStats(c) {
   const s = toCanvas(c, 200), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data;
   let sum = 0, sq = 0, n = 0, dark = 0, white = 0, transp = 0; const cols = new Set();
@@ -866,11 +867,12 @@ function runPhoto() {
     for (let p = 0, i = 0; p < N; p++, i += 4) { d[i] = d[i + 1] = d[i + 2] = o[p]; d[i + 3] = 255; }
     x.putImageData(id, 0, 0);
   }
-  state.photo = { canvas: c, dpi };
+  const realDpi = W / (mm / 25.4), limited = realDpi < dpi - 1;
+  state.photo = { canvas: c, dpi: realDpi };
   c.className = 'out'; view.innerHTML = ''; view.appendChild(c);
   const k = Math.min(1, (view.clientWidth - 40) / W, (window.innerHeight - 170) / H);
   c.style.width = W * k + 'px'; c.style.imageRendering = k < 1 ? 'auto' : 'pixelated';
-  $('#f-info').textContent = `${W}×${H}px · ${dpi} DPI · ${mm}×${(mm * H / W).toFixed(1)} mm`;
+  $('#f-info').textContent = `${W}×${H}px · ${Math.round(realDpi)} DPI · ${mm}×${(mm * H / W).toFixed(1)} mm` + (limited ? ` — DPI reduzido (limite de 3000 px de largura) para manter o tamanho em mm.` : '');
 }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xffffffff; for (const x of b) c = t[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
 async function pngWithDpi(canvas, dpi) {

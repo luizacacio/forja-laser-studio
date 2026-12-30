@@ -45,7 +45,7 @@ python3 -m http.server 8080   # abra http://localhost:8080
 ```
 
 - **GitHub Pages:** já publicado a partir da branch `main`.
-- **Apache / cPanel (HostGator etc.):** envie os arquivos para uma pasta do `public_html`. O `.htaccess` incluso força HTTPS e configura cache. Passo a passo em [`docs/HOSTGATOR.txt`](docs/HOSTGATOR.txt).
+- **Apache / cPanel (HostGator etc.):** envie os arquivos para uma pasta do `public_html`. Passo a passo em [`docs/HOSTGATOR.txt`](docs/HOSTGATOR.txt).
 
 ## Tecnologias
 
