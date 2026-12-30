@@ -1,0 +1,33 @@
+FORJA LASER STUDIO — COMO PUBLICAR NA HOSTGATOR
+================================================
+
+1. Entre no cPanel da HostGator > Gerenciador de Arquivos.
+2. Abra a pasta public_html e crie uma pasta chamada "studio"
+   (o endereço fica https://pixelbarcarena.com.br/studio/).
+3. Dentro dela, clique em "Carregar" e envie o arquivo forja-laser-studio-site.zip.
+4. Clique com o botão direito no zip > "Extract" (Extrair). Depois pode apagar o zip.
+   Confira se ficaram dentro de /studio: index.html, sw.js, manifest.webmanifest,
+   icon.svg, icon-192.png, icon-512.png e .htaccess
+   (para ver o .htaccess, ative "Mostrar arquivos ocultos" nas Configurações do Gerenciador).
+5. Confirme que o site tem SSL ativo (cadeado). No cPanel: "SSL/TLS Status" > AutoSSL.
+6. Abra https://pixelbarcarena.com.br/studio/ — pronto.
+   No Chrome/Edge aparece a opção "Instalar aplicativo"; no celular, "Adicionar à tela inicial".
+
+ATUALIZAR UMA VERSÃO
+- Envie o novo index.html por cima do antigo. Quem já usa recebe a versão nova ao recarregar a página.
+
+MOTOR DE IA (menu Configurações > Motor de IA)
+- Cada visitante usa a própria chave de API ou a própria IA local. A chave fica salva só
+  no navegador dele; o site não recebe nem armazena chaves, então não há custo para você.
+- API externa: OpenAI, Anthropic (Claude), Google Gemini, OpenRouter ou qualquer serviço
+  compatível com OpenAI.
+- IA local (Ollama): no computador, crie a variável de ambiente
+      OLLAMA_ORIGINS = https://pixelbarcarena.com.br
+  reinicie o Ollama e baixe um modelo com visão, ex.:  ollama pull llama3.2-vision
+  Se o Chrome perguntar sobre "acesso à rede local", clique em Permitir.
+- IA local (LM Studio): ligue o servidor local na aba Developer e ative "Enable CORS".
+- O modo "Claude integrado" só existe dentro do claude.ai e não aparece no site.
+
+PRIVACIDADE
+- Imagens, projetos e configurações ficam no navegador do usuário (nada vai para o servidor).
+- Ao usar a IA, a imagem e o pedido vão direto para o provedor escolhido.
